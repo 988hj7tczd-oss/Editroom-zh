@@ -41,7 +41,7 @@ struct ExportSheet: View {
             return ("\(item.0) (\(Int(s.width)) × \(Int(s.height)))", h)
         }
         let source = size(nil)
-        return [("Source (\(Int(source.width)) × \(Int(source.height)))", nil)] + scaled
+        return [(EditroomLocalization.format("Source (%lld × %lld)", Int(source.width), Int(source.height)), nil)] + scaled
     }
 
     private var isVideo: Bool { settings.format == .mp4 }
@@ -293,9 +293,9 @@ struct ExportSheet: View {
                     .foregroundStyle(SheetStyle.label)
             }
             VStack(alignment: .leading, spacing: 6) {
-                xmlSummaryLine("film", "\(p.videoTracks.count) video tracks · \(vClips) clips")
-                xmlSummaryLine("waveform", "\(p.audioTracks.count) audio tracks · \(aClips) clips")
-                xmlSummaryLine("slider.horizontal.3", "Cuts, transforms, speed, dissolves, audio levels\(markers > 0 ? ", \(markers) markers" : "")")
+                xmlSummaryLine("film", EditroomLocalization.format("%lld video tracks · %lld clips", p.videoTracks.count, vClips))
+                xmlSummaryLine("waveform", EditroomLocalization.format("%lld audio tracks · %lld clips", p.audioTracks.count, aClips))
+                xmlSummaryLine("slider.horizontal.3", EditroomLocalization.text("Cuts, transforms, speed, dissolves, audio levels") + (markers > 0 ? EditroomLocalization.format(", %lld markers", markers) : ""))
             }
             Spacer(minLength: 0)
             Text("Editroom-only effects (color grades, voice isolation, equalizers, speed ramps) don't transfer via XML.")
@@ -401,11 +401,11 @@ struct ExportSheet: View {
         model.commitLive()
         let p = model.project
         if settings.format == .wav && !p.clips.contains(where: { $0.kind == .audio }) {
-            failure = "There's no audio on the timeline."
+            failure = EditroomLocalization.text("There's no audio on the timeline.")
             return
         }
         if settings.format == .fcpxml && p.clips.isEmpty {
-            failure = "There's nothing on the timeline."
+            failure = EditroomLocalization.text("There's nothing on the timeline.")
             return
         }
         model.setExportTarget(name: clean, directory: folder.path)

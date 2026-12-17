@@ -330,7 +330,7 @@ struct MagicButton: View {
             // Right-aligned, so it grows to the left, away from the button.
             // Kept at its own size (long ones cut short by hand): in the toolbar, anything that can
             // shrink is shrunk, and the button must never be.
-            Text(Self.clipped(status ?? ""))
+            Text(Self.clipped(EditroomLocalization.text(status ?? "")))
                 .font(.system(size: 11.5))
                 .foregroundStyle(Theme.text.opacity(0.6))
                 .monospacedDigit()

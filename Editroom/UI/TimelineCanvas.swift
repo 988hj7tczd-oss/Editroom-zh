@@ -1952,13 +1952,13 @@ final class TimelineCanvas: NSView {
                 switch c.kind {
                 case .text:
                     let s = c.text.string.replacingOccurrences(of: "\n", with: " ")
-                    return s.isEmpty ? "Text" : s
-                case .solid: return "Solid"
-                default: return asset?.name ?? "Missing"
+                    return s.isEmpty ? EditroomLocalization.text("Text") : s
+                case .solid: return EditroomLocalization.text("Solid")
+                default: return asset?.name ?? EditroomLocalization.text("Missing")
                 }
             }()
-            if c.isFreeze { label += "   Freeze" } else if abs(c.speed - 1) > 0.001 { label += "   \(Int((c.speed * 100).rounded()))%" }
-            if c.isReversed { label += "   Reversed" }
+            if c.isFreeze { label += "   " + EditroomLocalization.text("Freeze") } else if abs(c.speed - 1) > 0.001 { label += "   \(Int((c.speed * 100).rounded()))%" }
+            if c.isReversed { label += "   " + EditroomLocalization.text("Reversed") }
             if c.kind == .audio, abs(c.gainDB) > 0.05 { label += "   " + formatDB(c.gainDB) }
             var lx = max(r.minX, 0) + 8
             if r.width > 36, c.fadeIn > 0 { lx = max(lx, fadeHandleX(c, r, fadeIn: true) + 10) }

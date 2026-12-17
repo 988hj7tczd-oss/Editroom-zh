@@ -877,11 +877,11 @@ private struct AIRow: View {
 
 /// Which version this is, and checking for new ones (Updates).
 private struct UpdateSettings: View {
-    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Development" }
+    private var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? EditroomLocalization.text("Development") }
     private var build: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—" }
     @ObservedObject private var updates = Updates.shared
     private var checked: String {
-        guard let d = updates.lastCheck else { return "Never" }
+        guard let d = updates.lastCheck else { return EditroomLocalization.text("Never") }
         return d.formatted(date: .abbreviated, time: .shortened)
     }
 

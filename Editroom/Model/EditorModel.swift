@@ -895,7 +895,7 @@ final class EditorModel: ObservableObject {
             // Test launches (`--open`, `--selftest`) don't change what opens next time.
             if !CommandLine.arguments.contains("--selftest"), !CommandLine.arguments.contains("--open") { lastSession = url.path }
         } catch {
-            importError = "Couldn't open \(url.lastPathComponent)."
+            importError = EditroomLocalization.format("Couldn't open %@.", url.lastPathComponent)
         }
     }
 
@@ -1670,13 +1670,13 @@ final class EditorModel: ObservableObject {
             let before = project.folders
             project.pruneFolders(keeping: importingFolders)
             for f in linked where project.folders?.contains(where: { $0.id == f.id }) != true {
-                importError = "There's no media in “\(f.name)”."
+                importError = EditroomLocalization.format("There's no media in “%@”.", f.name)
             }
             if project.folders != before { objectWillChange.send() }
             if !failed.isEmpty {
-                let hint = FFmpeg.binary == nil ? " Install ffmpeg to import formats macOS can't decode." : ""
-                let shown = failed.prefix(8).joined(separator: ", ") + (failed.count > 8 ? " and \(failed.count - 8) more" : "")
-                importError = "Couldn't import " + shown + "." + hint
+                let hint = FFmpeg.binary == nil ? EditroomLocalization.text(" Install ffmpeg to import formats macOS can't decode.") : ""
+                let shown = failed.prefix(8).joined(separator: ", ") + (failed.count > 8 ? EditroomLocalization.format(" and %lld more", failed.count - 8) : "")
+                importError = EditroomLocalization.format("Couldn't import %@.", shown) + hint
             }
             // Brought in by hand (not by an agent, or found in a linked folder): shown where it sits in Media,
             // picked and scrolled to, so it's clear what came in.
@@ -1888,7 +1888,7 @@ final class EditorModel: ObservableObject {
     func locateFolder(_ id: UUID) {
         guard let f = project.folders?.first(where: { $0.id == id }) else { return }
         let panel = NSOpenPanel()
-        panel.message = "Locate the folder “\(f.name)”"
+        panel.message = EditroomLocalization.format("Locate the folder “%@”", f.name)
         panel.prompt = EditroomLocalization.text("Locate")
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
@@ -1929,11 +1929,11 @@ final class EditorModel: ObservableObject {
         project.settingsLocked = true
         if asset.width == project.width, asset.height == project.height, fps == project.fps { return }
         let alert = EditroomAlert()
-        alert.messageText = "Match the sequence to “\(asset.name)”?"
-        alert.informativeText = "\(asset.width) × \(asset.height) · \(InspectorView.fpsLabel(fps))\nThe sequence is currently \(project.width) × \(project.height) · \(InspectorView.fpsLabel(project.fps))."
-        alert.addButton(withTitle: "Match")
+        alert.messageText = EditroomLocalization.format("Match the sequence to “%@”?", asset.name)
+        alert.informativeText = "\(asset.width) × \(asset.height) · \(InspectorView.fpsLabel(fps))\n" + EditroomLocalization.format("The sequence is currently %lld × %lld · %@.", project.width, project.height, InspectorView.fpsLabel(project.fps))
+        alert.addButton(withTitle: EditroomLocalization.text("Match"))
         // Esc keeps the sequence as it is.
-        alert.addButton(withTitle: "Keep Current").keyEquivalent = "\u{1b}"
+        alert.addButton(withTitle: EditroomLocalization.text("Keep Current")).keyEquivalent = "\u{1b}"
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         mutate { p in
             p.width = asset.width
@@ -2033,9 +2033,11 @@ final class EditorModel: ObservableObject {
             let names = project.assets.filter { loose.contains($0.id) }.map(\.name) + folders.map { tree.name($0) }
             let alert = EditroomAlert()
             alert.messageText = names.count == 1
-                ? (folders.isEmpty ? "Delete “\(names[0])”?" : "Delete the folder “\(names[0])”?")
-                : "Delete \(names.count) items?"
-            alert.informativeText = "\(clipCount) clip\(clipCount == 1 ? " on the timeline uses" : "s on the timeline use") \(names.count == 1 ? "it" : "them") and will be deleted too. The files stay on your Mac, and Undo brings everything back."
+                ? (folders.isEmpty ? EditroomLocalization.format("Delete “%@”?", names[0]) : EditroomLocalization.format("Delete the folder “%@”?", names[0]))
+                : EditroomLocalization.format("Delete %lld items?", names.count)
+            alert.informativeText = EditroomLocalization.format(clipCount == 1
+                ? "%lld clip on the timeline uses this media and will be deleted too. The files stay on your Mac, and Undo brings everything back."
+                : "%lld clips on the timeline use this media and will be deleted too. The files stay on your Mac, and Undo brings everything back.", clipCount)
             alert.addButton(withTitle: EditroomLocalization.text("Delete"))
             alert.addButton(withTitle: EditroomLocalization.text("Cancel"))
             guard alert.runModal() == .alertFirstButtonReturn else { return }
@@ -2401,10 +2403,10 @@ final class EditorModel: ObservableObject {
         let alert = EditroomAlert()
         alert.messageText = EditroomLocalization.text("Nothing to caption")
         alert.informativeText = selection.isEmpty
-            ? "Captions come from what's said in clips of people talking. Add some to the timeline, or pick a clip with sound."
-            : sound.isEmpty ? "The picked clips have no sound to caption."
-            : project.unlocked(sound).isEmpty ? "The picked clips are on locked tracks. Unlock them to add captions."
-            : "The picked clips have nothing said in them to caption."
+            ? EditroomLocalization.text("Captions come from what's said in clips of people talking. Add some to the timeline, or pick a clip with sound.")
+            : sound.isEmpty ? EditroomLocalization.text("The picked clips have no sound to caption.")
+            : project.unlocked(sound).isEmpty ? EditroomLocalization.text("The picked clips are on locked tracks. Unlock them to add captions.")
+            : EditroomLocalization.text("The picked clips have nothing said in them to caption.")
         alert.runModal()
     }
 
@@ -2448,8 +2450,8 @@ final class EditorModel: ObservableObject {
             let name = clips.count == 1 ? clips[0].assetID.flatMap { self.project.asset($0)?.name } : nil
             let alert = EditroomAlert()
             alert.messageText = EditroomLocalization.text("No speech found")
-            alert.informativeText = (name.map { "Nothing is said in \($0)" } ?? "Nothing is said in the picked clips")
-                + ". Captions come from what's said, and this seems to be only music or other sound."
+            alert.informativeText = (name.map { EditroomLocalization.format("Nothing is said in %@", $0) } ?? EditroomLocalization.text("Nothing is said in the picked clips"))
+                + EditroomLocalization.text(". Captions come from what's said, and this seems to be only music or other sound.")
             alert.runModal()
         }
     }
@@ -3159,7 +3161,7 @@ final class EditorModel: ObservableObject {
 
     func openRecent(_ url: URL) {
         guard FileManager.default.fileExists(atPath: url.path) else {
-            importError = "“\(url.lastPathComponent)” can't be found. It may have been moved or deleted."
+            importError = EditroomLocalization.format("“%@” can't be found. It may have been moved or deleted.", url.lastPathComponent)
             return
         }
         Workspace.shared.open(url)
@@ -3212,7 +3214,7 @@ final class EditorModel: ObservableObject {
             isDirty = false
             lastSession = url.path
         } catch {
-            importError = "Couldn't save to \(url.lastPathComponent)."
+            importError = EditroomLocalization.format("Couldn't save to %@.", url.lastPathComponent)
         }
     }
 
@@ -3400,7 +3402,7 @@ final class EditorModel: ObservableObject {
         guard let asset = project.assets.first(where: { $0.id == id }) else { return }
         let original = URL(fileURLWithPath: asset.path)
         let panel = NSOpenPanel()
-        panel.message = "Locate “\(original.lastPathComponent)”"
+        panel.message = EditroomLocalization.format("Locate “%@”", original.lastPathComponent)
         panel.prompt = EditroomLocalization.text("Locate")
         panel.allowedContentTypes = Self.importTypes
         panel.allowsOtherFileTypes = true
@@ -3410,7 +3412,7 @@ final class EditorModel: ObservableObject {
             if await relink(id, to: url) {
                 if thenOthers, let next = missingAssets.first { locate(next.id, thenOthers: true) }
             } else {
-                importError = "“\(url.lastPathComponent)” can't be used in place of “\(original.lastPathComponent)”."
+                importError = EditroomLocalization.format("“%@” can't be used in place of “%@”.", url.lastPathComponent, original.lastPathComponent)
             }
         }
     }
@@ -3422,20 +3424,22 @@ final class EditorModel: ObservableObject {
         if let f = project.folders?.first(where: { f in !MediaFolder.isFolder(f.path) && missing.contains { MediaFolder.contains(f.path, $0.path) } }) {
             let n = missing.filter { MediaFolder.contains(f.path, $0.path) }.count
             let alert = EditroomAlert()
-            alert.messageText = "The folder “\(f.name)” is missing"
-            alert.informativeText = "\(n) item\(n == 1 ? " in it can't" : "s in it can't") be found. Locate the folder and everything in it is found again."
+            alert.messageText = EditroomLocalization.format("The folder “%@” is missing", f.name)
+            alert.informativeText = EditroomLocalization.format(n == 1
+                ? "%lld item in it can't be found. Locate the folder and everything in it is found again."
+                : "%lld items in it can't be found. Locate the folder and everything in it is found again.", n)
             alert.addButton(withTitle: EditroomLocalization.text("Locate…"))
-            alert.addButton(withTitle: "Not Now")
+            alert.addButton(withTitle: EditroomLocalization.text("Not Now"))
             if alert.runModal() == .alertFirstButtonReturn { locateFolder(f.id) }
             return
         }
         let names = missing.prefix(6).map { URL(fileURLWithPath: $0.path).lastPathComponent }
         let alert = EditroomAlert()
-        alert.messageText = missing.count == 1 ? "1 media file is missing" : "\(missing.count) media files are missing"
+        alert.messageText = missing.count == 1 ? EditroomLocalization.text("1 media file is missing") : EditroomLocalization.format("%lld media files are missing", missing.count)
         alert.informativeText = names.joined(separator: "\n") + (missing.count > names.count ? "\n…" : "")
-            + "\n\nLocate one and any others in the same folder are found too."
+            + "\n\n" + EditroomLocalization.text("Locate one and any others in the same folder are found too.")
         alert.addButton(withTitle: EditroomLocalization.text("Locate…"))
-        alert.addButton(withTitle: "Not Now")
+        alert.addButton(withTitle: EditroomLocalization.text("Not Now"))
         if alert.runModal() == .alertFirstButtonReturn { locate(first.id, thenOthers: true) }
     }
 }

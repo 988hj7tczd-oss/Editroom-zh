@@ -480,8 +480,8 @@ private struct AssetRow: View {
     private var detail: String {
         switch asset.kind {
         case .video: Timecode.short(asset.duration)
-        case .audio: Timecode.short(asset.duration) + "  ·  Audio"
-        case .image: "Photo"
+        case .audio: Timecode.short(asset.duration) + "  ·  " + EditroomLocalization.text("Audio")
+        case .image: EditroomLocalization.text("Photo")
         }
     }
 
@@ -491,7 +491,7 @@ private struct AssetRow: View {
         if asset.kind != .image { parts.append(Timecode.short(asset.duration)) }
         if asset.width > 0 { parts.append("\(asset.width)×\(asset.height)") }
         if asset.kind == .video, asset.fps > 0 { parts.append(String(format: "%g fps", (asset.fps * 100).rounded() / 100)) }
-        if asset.kind == .audio { parts.append("Audio") }
+        if asset.kind == .audio { parts.append(EditroomLocalization.text("Audio")) }
         return parts.joined(separator: " · ")
     }
 
@@ -651,8 +651,10 @@ private struct FolderActions: ViewModifier {
                     Button("Delete Folder") { model.removeFolder(folder) }
                 }
             }
-            .help(missing ? "\(tree.name(folder)) can't be found. Right-click to locate it."
-                  : "\(tree.name(folder)) · \(tree.count(under: folder)) item\(tree.count(under: folder) == 1 ? "" : "s"). Double-click to open; it follows the folder on your Mac.")
+            .help(missing ? EditroomLocalization.format("“%@” can't be found. Right-click to locate it.", tree.name(folder))
+                  : EditroomLocalization.format(tree.count(under: folder) == 1
+                    ? "%@ · %lld item. Double-click to open; it follows the folder on your Mac."
+                    : "%@ · %lld items. Double-click to open; it follows the folder on your Mac.", tree.name(folder), tree.count(under: folder)))
     }
 
     private func open() {

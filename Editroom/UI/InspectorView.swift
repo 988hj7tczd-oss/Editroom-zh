@@ -1171,14 +1171,14 @@ struct InspectorView: View {
                 return got < d - 0.01
             }.count : 0
             if short > 0 {
-                Text("\(short) of these \(short == 1 ? "is" : "are") shorter: no more media beyond the cut.")
+                Text(EditroomLocalization.format(short == 1 ? "%lld of these is shorter: no more media beyond the cut." : "%lld of these are shorter: no more media beyond the cut.", short))
                     .font(.system(size: 10))
                     .foregroundStyle(Theme.textFaint)
                     .padding(.leading, 26)
             }
             if cuts.count == 1, actual < t.duration - 0.01 {
                 Text(actual > 0 ? EditroomLocalization.format("Shortened to %.2fs: no more media beyond the cut.", actual)
-                                : "Needs media beyond the cut to blend; try Dip to Black.")
+                                : EditroomLocalization.text("Needs media beyond the cut to blend; try Dip to Black."))
                     .font(.system(size: 10))
                     .foregroundStyle(Theme.textFaint)
                     .padding(.leading, 26)
@@ -1345,7 +1345,7 @@ struct InspectorView: View {
         panel.prompt = EditroomLocalization.text("Load")
         guard panel.runModal() == .OK, let url = panel.url else { return nil }
         guard GradeBaker.cubeFile(url.path) != nil else {
-            model.importError = "“\(url.lastPathComponent)” isn't a 3D .cube LUT this app can read."
+            model.importError = EditroomLocalization.format("“%@” isn't a 3D .cube LUT this app can read.", url.lastPathComponent)
             return nil
         }
         return url.path
@@ -1980,7 +1980,7 @@ struct CurveMenu: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.12), value: hovering)
-        .help(selection.label)
+         .help(EditroomLocalization.text(selection.label))
     }
 
     /// A native menu, so each item can show its curve beside the name; the current one is ticked
@@ -1995,14 +1995,14 @@ struct CurveMenu: View {
         menu.autoenablesItems = false
         var current: NSMenuItem?
         for curve in FadeCurve.allCases {
-            let item = ActionItem(curve.label, checked: curve == selection) { onPick(curve) }
+            let item = ActionItem(EditroomLocalization.text(curve.label), checked: curve == selection) { onPick(curve) }
             // Drawn into the title rather than set as the item's image: macOS can be set to hide menu
             // item icons, but the title always shows.
             let attachment = NSTextAttachment()
             attachment.image = glyph(curve, rising: rising, color: .labelColor)
             attachment.bounds = CGRect(x: 0, y: -2, width: 22, height: 13)
             let title = NSMutableAttributedString(attachment: attachment)
-            title.append(NSAttributedString(string: "   " + curve.label, attributes: [.font: NSFont.menuFont(ofSize: 0)]))
+            title.append(NSAttributedString(string: "   " + EditroomLocalization.text(curve.label), attributes: [.font: NSFont.menuFont(ofSize: 0)]))
             item.attributedTitle = title
             if curve == selection { current = item }
             menu.addItem(item)
@@ -2288,7 +2288,7 @@ private struct AddEffectButton: View {
                 }
                 if !pastes.isEmpty {
                     Divider()
-                    ForEach(pastes.indices, id: \.self) { i in Button(pastes[i].0, action: pastes[i].1) }
+                    ForEach(pastes.indices, id: \.self) { i in Button(EditroomLocalization.text(pastes[i].0), action: pastes[i].1) }
                 }
             } label: {
                 Image(systemName: "plus")
@@ -2870,7 +2870,7 @@ private struct RampButton: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.12), value: hovering)
-        .help(help ?? (on ? "Remove the speed ramp" : "Speed ramp: ease into and out of the speed"))
+        .help(EditroomLocalization.text(help ?? (on ? "Remove the speed ramp" : "Speed ramp: ease into and out of the speed")))
     }
 }
 

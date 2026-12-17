@@ -672,7 +672,7 @@ struct TrackHeader: View {
         .background(Theme.panel)
         .overlay(Hairline(), alignment: .bottom)
         .contextMenu {
-            Button(name.isEmpty ? "Name Track…" : "Rename Track…") { rename() }
+            Button(EditroomLocalization.text(name.isEmpty ? "Name Track…" : "Rename Track…")) { rename() }
             if !name.isEmpty { Button("Clear Name") { update { $0.name = nil } } }
             Divider()
             if track.kind == .audio {
