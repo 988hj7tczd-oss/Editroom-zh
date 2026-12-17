@@ -305,8 +305,8 @@ private struct PromptForm: View {
 
     private var placeholder: String {
         hasEdit
-            ? "Describe what to change, or leave this empty and \(kind.name) will make the best video it can from your Media."
-            : "Describe the video you want, or leave this empty and \(kind.name) will make the best video it can from the clips and music in your Media."
+            ? EditroomLocalization.format("Describe what to change, or leave this empty and %@ will make the best video it can from your Media.", kind.name)
+            : EditroomLocalization.format("Describe the video you want, or leave this empty and %@ will make the best video it can from the clips and music in your Media.", kind.name)
     }
 
     var body: some View {
@@ -333,7 +333,7 @@ private struct PromptForm: View {
                         AIChip(ai: ai)
                         EffortChip(ai: ai, kind: kind)
                     }
-                    PlanNote(text: "Uses your \(kind.name) plan")
+                    PlanNote(text: EditroomLocalization.format("Uses your %@ plan", kind.name))
                 }
                 Spacer()
                 PillButton(title: "Make it", prominent: true, action: go)
@@ -524,7 +524,7 @@ private struct MenuIcon: View {
 private struct PlanNote: View {
     let text: String
     var body: some View {
-        Text(text)
+        Text(EditroomLocalization.text(text))
             .font(.system(size: 10.5))
             .foregroundStyle(Theme.textFaint)
             .padding(.leading, 4)

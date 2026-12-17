@@ -1454,7 +1454,7 @@ final class TimelineCanvas: NSView {
 
         // An empty timeline says how to fill it, across V1.
         if project.clips.isEmpty, ghosts.isEmpty, let v1 = project.videoTracks.first, let band = layout.band(for: v1.id) {
-            let hint = NSAttributedString(string: "Drag media here, or double-click it in the library", attributes: Self.hintAttrs)
+            let hint = NSAttributedString(string: EditroomLocalization.text("Drag media here, or double-click it in the library"), attributes: Self.hintAttrs)
             let size = hint.size()
             let y = ruler + band.y - view.scrollY + (band.height - size.height) / 2
             hint.draw(at: CGPoint(x: (bounds.width - size.width) / 2, y: y))
@@ -1669,9 +1669,9 @@ final class TimelineCanvas: NSView {
     private func drawCaptions(_ ctx: CGContext, lane: CGRect, dim: Bool) {
         let blocks = shownCaptions
         if blocks.isEmpty {
-            let note = model.captionsWaiting ? "Listening for what's said…"
-                : Transcripts.shared.unsupportedLanguage.map { "\($0) speech can't be transcribed on this Mac yet" }
-                ?? "No speech heard in the captioned clips"
+            let note = model.captionsWaiting ? EditroomLocalization.text("Listening for what's said…")
+                : Transcripts.shared.unsupportedLanguage.map { EditroomLocalization.format("%@ speech can't be transcribed on this Mac yet", $0) }
+                ?? EditroomLocalization.text("No speech heard in the captioned clips")
             let hint = NSAttributedString(string: note, attributes: Self.hintAttrs)
             hint.draw(at: CGPoint(x: 12, y: lane.midY - hint.size().height / 2))
             return

@@ -1,6 +1,116 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ options": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@选项"
+          }
+        }
+      }
+    },
+    "%@ speech can't be transcribed on this Mac yet": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 Mac 尚无法转写%@语音"
+          }
+        }
+      }
+    },
+    "%@ speech can't be transcribed on this Mac yet. You can choose the speech language in Settings › General.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 Mac 尚无法转写%@语音。你可在「设置 › 通用」中选择语音语言。"
+          }
+        }
+      }
+    },
+    "%lld caption": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 条字幕"
+          }
+        }
+      }
+    },
+    "%lld captions": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 条字幕"
+          }
+        }
+      }
+    },
+    "%lld clips": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个片段"
+          }
+        }
+      }
+    },
+    "%lld item": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 项"
+          }
+        }
+      }
+    },
+    "%lld items": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 项"
+          }
+        }
+      }
+    },
+    "%lld more tab": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "另有 %lld 个标签页"
+          }
+        }
+      }
+    },
+    "%lld more tabs": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "另有 %lld 个标签页"
+          }
+        }
+      }
+    },
     "30-second highlight": {
       "extractionState": "manual",
       "localizations": {
@@ -188,6 +298,39 @@
         }
       }
     },
+    "Align": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对齐"
+          }
+        }
+      }
+    },
+    "Amount": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "强度"
+          }
+        }
+      }
+    },
+    "Angle": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "角度"
+          }
+        }
+      }
+    },
     "App theme": {
       "extractionState": "manual",
       "localizations": {
@@ -221,6 +364,17 @@
         }
       }
     },
+    "As said": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "逐字显示"
+          }
+        }
+      }
+    },
     "Audio": {
       "extractionState": "manual",
       "localizations": {
@@ -239,6 +393,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "拖动时预听音频"
+          }
+        }
+      }
+    },
+    "Audio Scrubbing (⇧S): hear sound while dragging the playhead or skimming": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音频预听（⇧S）：拖动播放头或悬停预览时听到声音"
+          }
+        }
+      }
+    },
+    "Audio Track": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音频轨道"
           }
         }
       }
@@ -265,6 +441,116 @@
         }
       }
     },
+    "Automatic uses your Mac's language (%@).": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动使用此 Mac 的语言（%@）。"
+          }
+        }
+      }
+    },
+    "Back One Frame (←)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "后退一帧（←）"
+          }
+        }
+      }
+    },
+    "Back to %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回 %@"
+          }
+        }
+      }
+    },
+    "Back to Media": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回素材库"
+          }
+        }
+      }
+    },
+    "Background": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背景"
+          }
+        }
+      }
+    },
+    "Background Music": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背景音乐"
+          }
+        }
+      }
+    },
+    "Bass": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "低频"
+          }
+        }
+      }
+    },
+    "Being written by the app it came from (Photos may be fetching it from iCloud). Delete cancels it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来源应用仍在写入文件。若来源是“照片”，它可能正在从 iCloud 下载。删除可取消导入。"
+          }
+        }
+      }
+    },
+    "Black": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑场"
+          }
+        }
+      }
+    },
+    "Bleach bypass": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "漂白旁路"
+          }
+        }
+      }
+    },
     "Blend": {
       "extractionState": "manual",
       "localizations": {
@@ -272,6 +558,61 @@
           "stringUnit": {
             "state": "translated",
             "value": "混合"
+          }
+        }
+      }
+    },
+    "Blend Mode": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "混合模式"
+          }
+        }
+      }
+    },
+    "Blue": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蓝色"
+          }
+        }
+      }
+    },
+    "Blur": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模糊"
+          }
+        }
+      }
+    },
+    "Bold": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "粗体"
+          }
+        }
+      }
+    },
+    "Brightness": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亮度"
           }
         }
       }
@@ -294,6 +635,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "取消"
+          }
+        }
+      }
+    },
+    "Cancel %lld Imports": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消 %lld 项导入"
+          }
+        }
+      }
+    },
+    "Cancel Import": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消导入"
           }
         }
       }
@@ -331,6 +694,17 @@
         }
       }
     },
+    "Captions Track": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字幕轨道"
+          }
+        }
+      }
+    },
     "Captions and search hear speech in this language.": {
       "extractionState": "manual",
       "localizations": {
@@ -349,6 +723,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "点击调整字幕样式"
+          }
+        }
+      }
+    },
+    "Center": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "居中"
+          }
+        }
+      }
+    },
+    "Change Resolution": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更改分辨率"
           }
         }
       }
@@ -408,6 +804,17 @@
         }
       }
     },
+    "Choose the display language": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择界面语言"
+          }
+        }
+      }
+    },
     "Choose where exports are saved": {
       "extractionState": "manual",
       "localizations": {
@@ -415,6 +822,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "选择导出位置"
+          }
+        }
+      }
+    },
+    "Chroma": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "色度"
           }
         }
       }
@@ -503,6 +921,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "清除名称"
+          }
+        }
+      }
+    },
+    "Clearer Voice": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清晰人声"
           }
         }
       }
@@ -617,6 +1046,17 @@
         }
       }
     },
+    "Close Tab (%@)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭标签页（%@）"
+          }
+        }
+      }
+    },
     "Codec": {
       "extractionState": "manual",
       "localizations": {
@@ -634,7 +1074,40 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "色彩"
+            "value": "颜色"
+          }
+        }
+      }
+    },
+    "Color Burn": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "颜色加深"
+          }
+        }
+      }
+    },
+    "Color Dodge": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "颜色减淡"
+          }
+        }
+      }
+    },
+    "Colors": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "颜色"
           }
         }
       }
@@ -683,6 +1156,28 @@
         }
       }
     },
+    "Contrast": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对比度"
+          }
+        }
+      }
+    },
+    "Cool night": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冷调夜景"
+          }
+        }
+      }
+    },
     "Copied": {
       "extractionState": "manual",
       "localizations": {
@@ -690,6 +1185,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "已复制"
+          }
+        }
+      }
+    },
+    "Copy %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制%@"
           }
         }
       }
@@ -727,6 +1233,28 @@
         }
       }
     },
+    "Corners": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "圆角"
+          }
+        }
+      }
+    },
+    "Corrections apply wherever this clip is used. Delete removes these words from the captions.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "修改会应用到此片段的所有使用位置。删除会从字幕中移除这些文字。"
+          }
+        }
+      }
+    },
     "Create": {
       "extractionState": "manual",
       "localizations": {
@@ -734,6 +1262,105 @@
           "stringUnit": {
             "state": "translated",
             "value": "创建"
+          }
+        }
+      }
+    },
+    "Creating captions…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在生成字幕…"
+          }
+        }
+      }
+    },
+    "Crop": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "裁剪"
+          }
+        }
+      }
+    },
+    "Crop to Fill": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "裁剪以填满"
+          }
+        }
+      }
+    },
+    "Current": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前"
+          }
+        }
+      }
+    },
+    "Current frame": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前帧"
+          }
+        }
+      }
+    },
+    "Custom": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自定义"
+          }
+        }
+      }
+    },
+    "Cut": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切割"
+          }
+        }
+      }
+    },
+    "Cut (C)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切割工具（C）"
+          }
+        }
+      }
+    },
+    "Cut Rumble": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "去除低频杂音"
           }
         }
       }
@@ -749,6 +1376,17 @@
         }
       }
     },
+    "Cyan": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "青色"
+          }
+        }
+      }
+    },
     "Dark": {
       "extractionState": "manual",
       "localizations": {
@@ -760,6 +1398,17 @@
         }
       }
     },
+    "Darken": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "变暗"
+          }
+        }
+      }
+    },
     "Delete": {
       "extractionState": "manual",
       "localizations": {
@@ -767,6 +1416,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "删除"
+          }
+        }
+      }
+    },
+    "Delete %lld Items": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除 %lld 项"
+          }
+        }
+      }
+    },
+    "Delete (⌫)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除（⌫）"
           }
         }
       }
@@ -848,6 +1519,28 @@
         }
       }
     },
+    "Describe the video you want, or leave this empty and %@ will make the best video it can from the clips and music in your Media.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "描述你想要的视频。留空时，%@ 会根据素材库中的片段和音乐自动剪辑。"
+          }
+        }
+      }
+    },
+    "Describe what to change, or leave this empty and %@ will make the best video it can from your Media.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "描述你想修改的内容。留空时，%@ 会根据素材库自动剪辑。"
+          }
+        }
+      }
+    },
     "Detach Audio": {
       "extractionState": "manual",
       "localizations": {
@@ -855,6 +1548,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "分离音频"
+          }
+        }
+      }
+    },
+    "Development": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开发版本"
+          }
+        }
+      }
+    },
+    "Difference": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "差值"
           }
         }
       }
@@ -914,6 +1629,17 @@
         }
       }
     },
+    "Distance": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "距离"
+          }
+        }
+      }
+    },
     "Don't Save": {
       "extractionState": "manual",
       "localizations": {
@@ -947,6 +1673,61 @@
         }
       }
     },
+    "Down %lld dB": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "降低 %lld dB"
+          }
+        }
+      }
+    },
+    "Drag media from the library to the timeline": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将素材从素材库拖到时间线"
+          }
+        }
+      }
+    },
+    "Drag media here, or double-click it in the library": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将素材拖到这里，或双击素材库中的素材"
+          }
+        }
+      }
+    },
+    "Drag to brighten or darken the %@. Double-click to reset.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖动可调亮或调暗%@。双击重置。"
+          }
+        }
+      }
+    },
+    "Drag to tint %@. Double-click to reset.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖动可调整%@的色调。双击重置。"
+          }
+        }
+      }
+    },
     "Drop Shadow": {
       "extractionState": "manual",
       "localizations": {
@@ -954,6 +1735,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "投影"
+          }
+        }
+      }
+    },
+    "Drop video, audio or images anywhere": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将视频、音频或图片拖入窗口"
           }
         }
       }
@@ -986,7 +1778,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "复制副本"
+            "value": "创建副本"
           }
         }
       }
@@ -1009,6 +1801,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "安装前会显示更新内容。各版本说明均可在 GitHub 查看。"
+          }
+        }
+      }
+    },
+    "Ease In": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缓入"
+          }
+        }
+      }
+    },
+    "Ease In & Out": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缓入缓出"
+          }
+        }
+      }
+    },
+    "Ease Out": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缓出"
           }
         }
       }
@@ -1134,6 +1959,39 @@
         }
       }
     },
+    "Exclusion": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "排除"
+          }
+        }
+      }
+    },
+    "Exit Full Screen (F or Esc)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出全屏（F 或 Esc）"
+          }
+        }
+      }
+    },
+    "Exponential": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指数曲线"
+          }
+        }
+      }
+    },
     "Export": {
       "extractionState": "manual",
       "localizations": {
@@ -1141,6 +1999,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "导出"
+          }
+        }
+      }
+    },
+    "Export (%@)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出（%@）"
           }
         }
       }
@@ -1189,6 +2058,17 @@
         }
       }
     },
+    "Exposure": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "曝光"
+          }
+        }
+      }
+    },
     "FCPXML 1.10 TIMELINE": {
       "extractionState": "manual",
       "localizations": {
@@ -1222,6 +2102,50 @@
         }
       }
     },
+    "Fade In": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淡入"
+          }
+        }
+      }
+    },
+    "Fade Out": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淡出"
+          }
+        }
+      }
+    },
+    "Faded": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "褪色色调"
+          }
+        }
+      }
+    },
+    "Feather": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "羽化"
+          }
+        }
+      }
+    },
     "File": {
       "extractionState": "manual",
       "localizations": {
@@ -1229,6 +2153,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "文件"
+          }
+        }
+      }
+    },
+    "File exists": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件已存在"
           }
         }
       }
@@ -1251,6 +2186,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "填充"
+          }
+        }
+      }
+    },
+    "Film print": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "胶片印相"
+          }
+        }
+      }
+    },
+    "Filmstrip: pictures in clips. Off shows clips as flat color by type": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示片段缩略图。关闭后，按类型以纯色显示片段"
           }
         }
       }
@@ -1294,7 +2251,18 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "适应"
+            "value": "适应窗口"
+          }
+        }
+      }
+    },
+    "Fit inside": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完整显示"
           }
         }
       }
@@ -1306,6 +2274,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "平直"
+          }
+        }
+      }
+    },
+    "Flip": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻转"
+          }
+        }
+      }
+    },
+    "Font": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字体"
           }
         }
       }
@@ -1328,6 +2318,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "格式"
+          }
+        }
+      }
+    },
+    "Forward One Frame (→)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前进一帧（→）"
           }
         }
       }
@@ -1387,6 +2388,17 @@
         }
       }
     },
+    "Full Screen Viewer (F)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全屏预览（F）"
+          }
+        }
+      }
+    },
     "General": {
       "extractionState": "manual",
       "localizations": {
@@ -1405,6 +2417,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "获取 Antigravity 命令行工具"
+          }
+        }
+      }
+    },
+    "Go to %@ (%@ sets it)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳到%@（按 %@ 设置）"
+          }
+        }
+      }
+    },
+    "Golden hour": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黄金时刻"
           }
         }
       }
@@ -1431,6 +2465,17 @@
         }
       }
     },
+    "Green": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "绿色"
+          }
+        }
+      }
+    },
     "Green Screen": {
       "extractionState": "manual",
       "localizations": {
@@ -1453,6 +2498,17 @@
         }
       }
     },
+    "H": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高"
+          }
+        }
+      }
+    },
     "H.264 can't carry HDR. For an SDR file, set the sequence to SDR.": {
       "extractionState": "manual",
       "localizations": {
@@ -1460,6 +2516,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "H.264 不支持 HDR。如需导出 SDR 文件，请将序列设为 SDR。"
+          }
+        }
+      }
+    },
+    "HDR footage is converted to SDR.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HDR 素材将转换为 SDR。"
+          }
+        }
+      }
+    },
+    "HDR footage keeps its bright highlights and exports as 10‑bit HEVC.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留 HDR 素材的高光，并以 10 位 HEVC 格式导出。"
+          }
+        }
+      }
+    },
+    "Hard Light": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "强光"
+          }
+        }
+      }
+    },
+    "Height": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高度"
           }
         }
       }
@@ -1519,6 +2619,17 @@
         }
       }
     },
+    "Highlights": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高光"
+          }
+        }
+      }
+    },
     "History": {
       "extractionState": "manual",
       "localizations": {
@@ -1537,6 +2648,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "横屏"
+          }
+        }
+      }
+    },
+    "How long the clip plays with its ramp": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用速度渐变后的播放时长"
+          }
+        }
+      }
+    },
+    "Hue": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "色相"
           }
         }
       }
@@ -1592,6 +2725,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "导入素材"
+          }
+        }
+      }
+    },
+    "Import Media (⌘I)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入素材（⌘I）"
           }
         }
       }
@@ -1684,6 +2828,17 @@
         }
       }
     },
+    "In/Out": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "入点和出点"
+          }
+        }
+      }
+    },
     "Installed version": {
       "extractionState": "manual",
       "localizations": {
@@ -1691,6 +2846,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "已安装版本"
+          }
+        }
+      }
+    },
+    "Intensity": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "强度"
+          }
+        }
+      }
+    },
+    "Interline": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "行距"
           }
         }
       }
@@ -1739,6 +2916,28 @@
         }
       }
     },
+    "Left": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左对齐"
+          }
+        }
+      }
+    },
+    "Length": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "时长"
+          }
+        }
+      }
+    },
     "Let AI apps edit in Editroom": {
       "extractionState": "manual",
       "localizations": {
@@ -1783,6 +2982,61 @@
         }
       }
     },
+    "Lighten": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "变亮"
+          }
+        }
+      }
+    },
+    "Lightness": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "明度"
+          }
+        }
+      }
+    },
+    "Linear": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "线性"
+          }
+        }
+      }
+    },
+    "Linear Burn": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "线性加深"
+          }
+        }
+      }
+    },
+    "Linear: moves at an even pace": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "线性：以匀速运动"
+          }
+        }
+      }
+    },
     "List": {
       "extractionState": "manual",
       "localizations": {
@@ -1805,6 +3059,28 @@
         }
       }
     },
+    "Listening for what's said in the captioned clips…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在识别有字幕片段中的语音…"
+          }
+        }
+      }
+    },
+    "Listening for what's said…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在识别语音…"
+          }
+        }
+      }
+    },
     "Load": {
       "extractionState": "manual",
       "localizations": {
@@ -1823,6 +3099,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "载入 .cube…"
+          }
+        }
+      }
+    },
+    "Loading…": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在载入…"
           }
         }
       }
@@ -1882,6 +3169,28 @@
         }
       }
     },
+    "Lock": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "锁定"
+          }
+        }
+      }
+    },
+    "Logarithmic": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对数曲线"
+          }
+        }
+      }
+    },
     "Look": {
       "extractionState": "manual",
       "localizations": {
@@ -1889,6 +3198,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "色彩风格"
+          }
+        }
+      }
+    },
+    "Loop Playback (L)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "循环播放（L）"
+          }
+        }
+      }
+    },
+    "Luminosity": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "明度"
           }
         }
       }
@@ -1926,6 +3257,17 @@
         }
       }
     },
+    "Magenta": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "品红"
+          }
+        }
+      }
+    },
     "Magic": {
       "extractionState": "manual",
       "localizations": {
@@ -1944,6 +3286,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "可在此 Mac 上快速剪辑，也可让 Claude、ChatGPT 或 Gemini 按要求剪辑。关闭后，将隐藏 AI 剪辑按钮。"
+          }
+        }
+      }
+    },
+    "Magic shows you what it can do": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看 AI 剪辑可执行的操作"
           }
         }
       }
@@ -1992,6 +3345,17 @@
         }
       }
     },
+    "Master": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全局"
+          }
+        }
+      }
+    },
     "Match Sequence to Clip": {
       "extractionState": "manual",
       "localizations": {
@@ -1999,6 +3363,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "将序列设置匹配到片段"
+          }
+        }
+      }
+    },
+    "Match source": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匹配源素材"
+          }
+        }
+      }
+    },
+    "Matches the first video you import.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动匹配第一个导入的视频。"
           }
         }
       }
@@ -2014,6 +3400,61 @@
         }
       }
     },
+    "Mid": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中频"
+          }
+        }
+      }
+    },
+    "Midtones": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中间调"
+          }
+        }
+      }
+    },
+    "Missing": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缺失"
+          }
+        }
+      }
+    },
+    "Mono": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑白"
+          }
+        }
+      }
+    },
+    "Multiply": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正片叠底"
+          }
+        }
+      }
+    },
     "Music and levels": {
       "extractionState": "manual",
       "localizations": {
@@ -2021,6 +3462,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "音乐和电平"
+          }
+        }
+      }
+    },
+    "Mute": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "静音"
+          }
+        }
+      }
+    },
+    "Name": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名称"
           }
         }
       }
@@ -2058,6 +3521,28 @@
         }
       }
     },
+    "New Tab (%@)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建标签页（%@）"
+          }
+        }
+      }
+    },
+    "Next Edit (↓ or ⇧→)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一个剪辑点（↓ 或 ⇧→）"
+          }
+        }
+      }
+    },
     "No audio": {
       "extractionState": "manual",
       "localizations": {
@@ -2065,6 +3550,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "无音频"
+          }
+        }
+      }
+    },
+    "No file selected": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未选择文件"
           }
         }
       }
@@ -2080,6 +3576,83 @@
         }
       }
     },
+    "No matches": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有匹配项"
+          }
+        }
+      }
+    },
+    "No media match this search": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有匹配的素材"
+          }
+        }
+      }
+    },
+    "No media matches": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有匹配的素材"
+          }
+        }
+      }
+    },
+    "No media matches “%@”": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到与“%@”匹配的素材"
+          }
+        }
+      }
+    },
+    "No more media beyond the cut.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "裁剪点外没有更多素材。"
+          }
+        }
+      }
+    },
+    "No results": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有结果"
+          }
+        }
+      }
+    },
+    "No shortcuts match": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有匹配的快捷键"
+          }
+        }
+      }
+    },
     "No speech found": {
       "extractionState": "manual",
       "localizations": {
@@ -2087,6 +3660,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "未检测到语音"
+          }
+        }
+      }
+    },
+    "No speech found in these clips": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所选片段中没有检测到语音"
+          }
+        }
+      }
+    },
+    "No speech heard in the captioned clips": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有字幕的片段中没有检测到语音"
+          }
+        }
+      }
+    },
+    "No speech matches": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有匹配的口播内容"
+          }
+        }
+      }
+    },
+    "No speech matches this search": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有匹配的口播内容"
           }
         }
       }
@@ -2102,6 +3719,17 @@
         }
       }
     },
+    "None of these clips meet another on their track.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这些片段与同轨道的其他片段不相邻。"
+          }
+        }
+      }
+    },
     "Normal": {
       "extractionState": "manual",
       "localizations": {
@@ -2109,6 +3737,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "正常"
+          }
+        }
+      }
+    },
+    "Normal speed": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正常速度"
           }
         }
       }
@@ -2146,6 +3785,28 @@
         }
       }
     },
+    "Nothing matches": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有匹配项"
+          }
+        }
+      }
+    },
+    "Nothing says %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有素材说到 %@"
+          }
+        }
+      }
+    },
     "Nothing to caption": {
       "extractionState": "manual",
       "localizations": {
@@ -2153,6 +3814,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "没有可生成字幕的内容"
+          }
+        }
+      }
+    },
+    "Now exporting": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在导出"
           }
         }
       }
@@ -2168,6 +3840,17 @@
         }
       }
     },
+    "Off": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关"
+          }
+        }
+      }
+    },
     "Off: no app can reach Editroom, and Magic only makes quick cuts on this Mac.": {
       "extractionState": "manual",
       "localizations": {
@@ -2175,6 +3858,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "关闭后，其他应用无法连接 Editroom，仅能在此 Mac 上快速剪辑。"
+          }
+        }
+      }
+    },
+    "On": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开"
           }
         }
       }
@@ -2219,6 +3913,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "请稍候…"
+          }
+        }
+      }
+    },
+    "Opacity": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不透明度"
           }
         }
       }
@@ -2344,6 +4049,28 @@
         }
       }
     },
+    "Overlay": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "叠加"
+          }
+        }
+      }
+    },
+    "Paste %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "粘贴%@"
+          }
+        }
+      }
+    },
     "Paste Grade": {
       "extractionState": "manual",
       "localizations": {
@@ -2384,6 +4111,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "将属性粘贴到 %lld 个片段"
+          }
+        }
+      }
+    },
+    "Pastel": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "柔和色调"
           }
         }
       }
@@ -2465,6 +4203,39 @@
         }
       }
     },
+    "Portrait 4:5": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "竖屏 4:5"
+          }
+        }
+      }
+    },
+    "Position": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "位置"
+          }
+        }
+      }
+    },
+    "Preserve aspect ratio": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保持宽高比"
+          }
+        }
+      }
+    },
     "Press keys…": {
       "extractionState": "manual",
       "localizations": {
@@ -2483,6 +4254,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "按下新的快捷键，或按 Esc 取消。"
+          }
+        }
+      }
+    },
+    "Previous Edit (↑ or ⇧←)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一个剪辑点（↑ 或 ⇧←）"
           }
         }
       }
@@ -2553,6 +4335,17 @@
         }
       }
     },
+    "Quit and reopen Editroom to apply the language.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出后重新打开 Editroom，即可应用语言设置。"
+          }
+        }
+      }
+    },
     "Range": {
       "extractionState": "manual",
       "localizations": {
@@ -2575,6 +4368,17 @@
         }
       }
     },
+    "Red": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "红色"
+          }
+        }
+      }
+    },
     "Redo": {
       "extractionState": "manual",
       "localizations": {
@@ -2582,6 +4386,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "重做"
+          }
+        }
+      }
+    },
+    "Reframe": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新构图"
+          }
+        }
+      }
+    },
+    "Regular": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "常规"
           }
         }
       }
@@ -2597,6 +4423,39 @@
         }
       }
     },
+    "Reload": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新载入"
+          }
+        }
+      }
+    },
+    "Reload %lld Files": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新载入 %lld 个文件"
+          }
+        }
+      }
+    },
+    "Reload %lld Items from Disk": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从磁盘重新载入 %lld 项"
+          }
+        }
+      }
+    },
     "Reload Folder from Disk": {
       "extractionState": "manual",
       "localizations": {
@@ -2604,6 +4463,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "从磁盘重新加载文件夹"
+          }
+        }
+      }
+    },
+    "Reload from Disk": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从磁盘重新载入"
           }
         }
       }
@@ -2674,6 +4544,39 @@
         }
       }
     },
+    "Remove the speed ramp": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除速度渐变"
+          }
+        }
+      }
+    },
+    "Rename": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重命名"
+          }
+        }
+      }
+    },
+    "Rename Track": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重命名轨道"
+          }
+        }
+      }
+    },
     "Replace": {
       "extractionState": "manual",
       "localizations": {
@@ -2729,6 +4632,17 @@
         }
       }
     },
+    "Restore Default (%@)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复默认值（%@）"
+          }
+        }
+      }
+    },
     "Restore Defaults": {
       "extractionState": "manual",
       "localizations": {
@@ -2773,6 +4687,17 @@
         }
       }
     },
+    "Right": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右对齐"
+          }
+        }
+      }
+    },
     "Ripple Delete": {
       "extractionState": "manual",
       "localizations": {
@@ -2802,6 +4727,72 @@
           "stringUnit": {
             "state": "translated",
             "value": "波纹修剪开头至播放头"
+          }
+        }
+      }
+    },
+    "Rotate": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "旋转"
+          }
+        }
+      }
+    },
+    "Roughness": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "粗糙度"
+          }
+        }
+      }
+    },
+    "S-Curve": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S 形曲线"
+          }
+        }
+      }
+    },
+    "Same as sequence": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "与序列相同"
+          }
+        }
+      }
+    },
+    "Saturate": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "饱和度"
+          }
+        }
+      }
+    },
+    "Saturation": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "饱和度"
           }
         }
       }
@@ -2872,6 +4863,72 @@
         }
       }
     },
+    "Scale": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缩放"
+          }
+        }
+      }
+    },
+    "Screen": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滤色"
+          }
+        }
+      }
+    },
+    "Search": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索"
+          }
+        }
+      }
+    },
+    "Search by name, scene or words": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按名称、画面或口播搜索"
+          }
+        }
+      }
+    },
+    "Search folder": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索此文件夹"
+          }
+        }
+      }
+    },
+    "Search fonts": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索字体"
+          }
+        }
+      }
+    },
     "Search shortcuts": {
       "extractionState": "manual",
       "localizations": {
@@ -2879,6 +4936,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "搜索快捷键"
+          }
+        }
+      }
+    },
+    "Searching what's said in your clips": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在搜索片段中的口播"
+          }
+        }
+      }
+    },
+    "Select (V or A)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择工具（V 或 A）"
+          }
+        }
+      }
+    },
+    "Select a clip": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择一段片段"
           }
         }
       }
@@ -2901,6 +4991,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "序列"
+          }
+        }
+      }
+    },
+    "Sequence shape": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "序列比例"
           }
         }
       }
@@ -2949,6 +5050,17 @@
         }
       }
     },
+    "Shadows": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "阴影"
+          }
+        }
+      }
+    },
     "Shape": {
       "extractionState": "manual",
       "localizations": {
@@ -2967,6 +5079,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "快捷键"
+          }
+        }
+      }
+    },
+    "Shortened to %.2fs: no more media beyond the cut.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "裁剪点外没有更多素材，已缩短至 %.2f 秒。"
           }
         }
       }
@@ -3048,6 +5171,39 @@
         }
       }
     },
+    "Shows once the clip is smaller than the frame (Transform) or masked.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当片段通过变换缩小或应用遮罩后，投影才会显示。"
+          }
+        }
+      }
+    },
+    "Size": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大小"
+          }
+        }
+      }
+    },
+    "Skim": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "悬停预览"
+          }
+        }
+      }
+    },
     "Skimmer": {
       "extractionState": "manual",
       "localizations": {
@@ -3070,6 +5226,17 @@
         }
       }
     },
+    "Skimming (K): hover the timeline to preview frames": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "悬停预览（K）：在时间线上移动指针即可预览"
+          }
+        }
+      }
+    },
     "Slow and calm": {
       "extractionState": "manual",
       "localizations": {
@@ -3077,6 +5244,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "舒缓节奏"
+          }
+        }
+      }
+    },
+    "Smooth": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平滑"
           }
         }
       }
@@ -3092,6 +5270,28 @@
         }
       }
     },
+    "Smooth: eases into and out of each move": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平滑：每段运动缓慢起步和停止"
+          }
+        }
+      }
+    },
+    "Snap": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "吸附"
+          }
+        }
+      }
+    },
     "Snapping": {
       "extractionState": "manual",
       "localizations": {
@@ -3099,6 +5299,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "吸附"
+          }
+        }
+      }
+    },
+    "Snapping (S)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "吸附（S）"
+          }
+        }
+      }
+    },
+    "Soft Light": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "柔光"
           }
         }
       }
@@ -3125,6 +5347,28 @@
         }
       }
     },
+    "Solid: click to add at the playhead, or drag to the timeline": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "纯色：点击添加到播放头，或拖到时间线"
+          }
+        }
+      }
+    },
+    "Solo": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "独听"
+          }
+        }
+      }
+    },
     "Sound": {
       "extractionState": "manual",
       "localizations": {
@@ -3132,6 +5376,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "声音"
+          }
+        }
+      }
+    },
+    "Source": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "源素材"
+          }
+        }
+      }
+    },
+    "Source resolution": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "源分辨率"
           }
         }
       }
@@ -3158,6 +5424,28 @@
         }
       }
     },
+    "Speed ramp: ease into and out of the speed": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "速度渐变：平滑加速或减速"
+          }
+        }
+      }
+    },
+    "Split": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分割"
+          }
+        }
+      }
+    },
     "Split at Playhead": {
       "extractionState": "manual",
       "localizations": {
@@ -3165,6 +5453,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "在播放头处分割"
+          }
+        }
+      }
+    },
+    "Split at Playhead (⌘K)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在播放头处切割（⌘K）"
+          }
+        }
+      }
+    },
+    "Spread": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扩展"
           }
         }
       }
@@ -3180,6 +5490,39 @@
         }
       }
     },
+    "Square  1080 × 1080": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "方形 1080 × 1080"
+          }
+        }
+      }
+    },
+    "Square 1:1": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "方形 1:1"
+          }
+        }
+      }
+    },
+    "Sticky": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "联动"
+          }
+        }
+      }
+    },
     "Sticky Edges": {
       "extractionState": "manual",
       "localizations": {
@@ -3187,6 +5530,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "边缘吸附"
+          }
+        }
+      }
+    },
+    "Sticky Edges (R): clips touching a clip that changes length move with it": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "联动（R）：片段长度变化时，相邻片段随之移动"
           }
         }
       }
@@ -3224,6 +5578,28 @@
         }
       }
     },
+    "Stretch": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拉伸"
+          }
+        }
+      }
+    },
+    "Strip": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缩略图"
+          }
+        }
+      }
+    },
     "Style": {
       "extractionState": "manual",
       "localizations": {
@@ -3246,6 +5622,28 @@
         }
       }
     },
+    "Teal and orange": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "青橙色调"
+          }
+        }
+      }
+    },
+    "Temp": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "色温"
+          }
+        }
+      }
+    },
     "Text": {
       "extractionState": "manual",
       "localizations": {
@@ -3253,6 +5651,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "文字"
+          }
+        }
+      }
+    },
+    "Text: click to add at the playhead, or drag to the timeline": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文字：点击添加到播放头，或拖到时间线"
           }
         }
       }
@@ -3296,7 +5705,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "压缩节奏"
+            "value": "加快剪辑节奏"
           }
         }
       }
@@ -3334,6 +5743,17 @@
         }
       }
     },
+    "Tint": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "色调"
+          }
+        }
+      }
+    },
     "Title": {
       "extractionState": "manual",
       "localizations": {
@@ -3345,6 +5765,28 @@
         }
       }
     },
+    "To": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "结束"
+          }
+        }
+      }
+    },
+    "Together": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整句显示"
+          }
+        }
+      }
+    },
     "Track level — drag, or click to type": {
       "extractionState": "manual",
       "localizations": {
@@ -3352,6 +5794,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "拖动调整轨道电平，或点击输入数值"
+          }
+        }
+      }
+    },
+    "Tracking": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字距"
           }
         }
       }
@@ -3411,6 +5864,17 @@
         }
       }
     },
+    "Treble": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高频"
+          }
+        }
+      }
+    },
     "Try again": {
       "extractionState": "manual",
       "localizations": {
@@ -3433,6 +5897,28 @@
         }
       }
     },
+    "Unlock": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解锁"
+          }
+        }
+      }
+    },
+    "Untitled": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未命名项目"
+          }
+        }
+      }
+    },
     "Updates": {
       "extractionState": "manual",
       "localizations": {
@@ -3440,6 +5926,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "更新"
+          }
+        }
+      }
+    },
+    "Upscaled from %lldp": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从 %lldp 提升分辨率"
+          }
+        }
+      }
+    },
+    "Use the project frame size": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用项目画面尺寸"
+          }
+        }
+      }
+    },
+    "Uses your %@ plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用你的 %@ 订阅"
           }
         }
       }
@@ -3466,6 +5985,39 @@
         }
       }
     },
+    "Vertical  1080 × 1920": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "竖屏 1080 × 1920"
+          }
+        }
+      }
+    },
+    "Vertical 4K  2160 × 3840": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "竖屏 4K 2160 × 3840"
+          }
+        }
+      }
+    },
+    "Vertical 9:16": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "竖屏 9:16"
+          }
+        }
+      }
+    },
     "Vertical reel": {
       "extractionState": "manual",
       "localizations": {
@@ -3484,6 +6036,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "视频"
+          }
+        }
+      }
+    },
+    "Video Track": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "视频轨道"
           }
         }
       }
@@ -3516,7 +6079,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "查看方式"
+            "value": "显示方式"
           }
         }
       }
@@ -3554,6 +6117,28 @@
         }
       }
     },
+    "Volume": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音量"
+          }
+        }
+      }
+    },
+    "W": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "宽"
+          }
+        }
+      }
+    },
     "WAV Audio": {
       "extractionState": "manual",
       "localizations": {
@@ -3561,6 +6146,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "WAV 音频"
+          }
+        }
+      }
+    },
+    "Waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待中"
+          }
+        }
+      }
+    },
+    "Warm film": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暖调胶片"
           }
         }
       }
@@ -3583,6 +6190,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "网页"
+          }
+        }
+      }
+    },
+    "Weight": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字重"
           }
         }
       }
@@ -3620,6 +6238,39 @@
         }
       }
     },
+    "Which way the shadow falls: 0° up, 90° right, 180° down": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "投影方向：0° 向上，90° 向右，180° 向下"
+          }
+        }
+      }
+    },
+    "White": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "白场"
+          }
+        }
+      }
+    },
+    "Whole Timeline": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完整时间线"
+          }
+        }
+      }
+    },
     "Whole timeline": {
       "extractionState": "manual",
       "localizations": {
@@ -3638,6 +6289,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "宽屏"
+          }
+        }
+      }
+    },
+    "Width": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "宽度"
+          }
+        }
+      }
+    },
+    "Width and Height": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "宽度和高度"
           }
         }
       }
@@ -3664,6 +6337,17 @@
         }
       }
     },
+    "Word highlight": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "逐字高亮"
+          }
+        }
+      }
+    },
     "Working now:": {
       "extractionState": "manual",
       "localizations": {
@@ -3671,6 +6355,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在剪辑："
+          }
+        }
+      }
+    },
+    "Yellow": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黄色"
           }
         }
       }
@@ -3708,6 +6403,17 @@
         }
       }
     },
+    "Zoom In/Out": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放大或缩小"
+          }
+        }
+      }
+    },
     "Zoom Out": {
       "extractionState": "manual",
       "localizations": {
@@ -3730,6 +6436,39 @@
         }
       }
     },
+    "Zoom to Fit (⇧Z)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缩放至适合窗口（⇧Z）"
+          }
+        }
+      }
+    },
+    "or double-click it to add it at the playhead": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "或双击素材，将它添加到播放头位置"
+          }
+        }
+      }
+    },
+    "or press ⌘I to import  ·  MP4, MOV, MKV, WebM, WAV, MP3, JPG, PNG": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "或按 ⌘I 导入 · MP4、MOV、MKV、WebM、WAV、MP3、JPG、PNG"
+          }
+        }
+      }
+    },
     "—": {
       "extractionState": "manual",
       "localizations": {
@@ -3737,6 +6476,72 @@
           "stringUnit": {
             "state": "translated",
             "value": "—"
+          }
+        }
+      }
+    },
+    "“%@” can't be found": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到“%@”"
+          }
+        }
+      }
+    },
+    "“%@” can't be found. Right-click to locate it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到“%@”。右键点击以定位。"
+          }
+        }
+      }
+    },
+    "↳  While skimming, play from": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "↳ 悬停预览时，从以下位置播放"
+          }
+        }
+      }
+    },
+    "−14 LUFS · web, YouTube": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−14 LUFS · 网页和 YouTube"
+          }
+        }
+      }
+    },
+    "−16 LUFS · podcasts": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−16 LUFS · 播客"
+          }
+        }
+      }
+    },
+    "−23 LUFS · broadcast": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−23 LUFS · 广播"
           }
         }
       }

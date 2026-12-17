@@ -119,7 +119,7 @@ struct WindowRoot: View {
                                 .padding(.trailing, 8)
                         }
                         PillButton(title: "Export", prominent: true) { model.showExport = true }
-                            .help("Export (\(ShortcutStore.shared.combos(.export).first?.display ?? "⌘E"))")
+                            .help(EditroomLocalization.format("Export (%@)", ShortcutStore.shared.combos(.export).first?.display ?? "⌘E"))
                     }
                     .frame(width: max(560, width - 104))
                     .id(themes.look)
@@ -301,7 +301,7 @@ struct MagicButton: View {
     /// Who's working, in the button: Claude or ChatGPT, or Local for Editroom's own cut.
     private var worker: String? {
         if ai.running { return ai.agent?.name }
-        return state.busy || state.stage != nil ? "Local" : nil
+        return state.busy || state.stage != nil ? EditroomLocalization.text("Local") : nil
     }
     /// While Magic works, hovering offers Stop in the same space.
     private var offerStop: Bool { working && hovering }

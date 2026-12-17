@@ -108,7 +108,7 @@ struct RangeReadout: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help("Go to \(label) (\(label == "In" ? "I" : "O") sets it)")
+        .help(EditroomLocalization.format("Go to %@ (%@ sets it)", EditroomLocalization.text(label), label == "In" ? "I" : "O"))
     }
 
     static func length(_ s: Double) -> String {
@@ -539,7 +539,7 @@ struct CaptionHeader: View {
         .onTapGesture { model.focusCaptions() }
         .help("Captions: click for their style")
         .contextMenu {
-            Button(track.hidden ? "Show Captions" : "Hide Captions") { model.setCaptionsHidden(!track.hidden) }
+            Button(EditroomLocalization.text(track.hidden ? "Show Captions" : "Hide Captions")) { model.setCaptionsHidden(!track.hidden) }
             Divider()
             Button("Delete Caption Track") { model.removeCaptionTrack() }
         }
@@ -555,7 +555,7 @@ struct AddTrackButton: View {
         Button(action: action) {
             HStack(spacing: 5) {
                 Image(systemName: "plus").font(.system(size: 9, weight: .bold))
-                Text(label).font(.system(size: 10, weight: .medium))
+                Text(EditroomLocalization.text(label)).font(.system(size: 10, weight: .medium))
                 Spacer()
             }
             .foregroundStyle(hovering ? Theme.text : Theme.textFaint)
@@ -567,7 +567,7 @@ struct AddTrackButton: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.12), value: hovering)
-        .help("Add \(label) Track")
+        .help(EditroomLocalization.text(label == "Video" ? "Add Video Track" : "Add Audio Track"))
     }
 }
 
@@ -687,7 +687,7 @@ struct TrackHeader: View {
                     }
                     Divider()
                     ForEach([-6.0, -12, -18, -24], id: \.self) { db in
-                        Toggle("Down \(Int(-db)) dB", isOn: Binding(get: { abs(track.duckDB - db) < 0.01 },
+                        Toggle(EditroomLocalization.format("Down %lld dB", Int(-db)), isOn: Binding(get: { abs(track.duckDB - db) < 0.01 },
                                                                     set: { _ in model.duck(track.id, under: track.duckUnder, amount: db) }))
                     }
                 }

@@ -138,14 +138,14 @@ struct ExportSheet: View {
                 row("Resolution") {
                     SheetMenu(label: heights.first { $0.1 == settings.height }?.0 ?? heights[0].0, height: h) {
                         ForEach(heights, id: \.0) { item in
-                            Button(item.0) { settings.height = item.1 }
+                            Button(EditroomLocalization.text(item.0)) { settings.height = item.1 }
                         }
                     }
                 }
                 row("Shape") {
                     SheetMenu(label: settings.shape.label, height: h) {
                         ForEach(ExportSettings.Shape.allCases, id: \.self) { shape in
-                            Button(shape.label) {
+                            Button(EditroomLocalization.text(shape.label)) {
                                 settings.shape = shape
                                 settings.reframe = CGPoint(x: 0.5, y: 0.5)
                             }
@@ -183,7 +183,7 @@ struct ExportSheet: View {
                             Divider()
                         }
                         ForEach(Self.loudnessTargets, id: \.0) { item in
-                            Button(item.0) {
+                            Button(EditroomLocalization.text(item.0)) {
                                 settings.includeAudio = true
                                 settings.loudness = item.1
                             }
@@ -230,7 +230,7 @@ struct ExportSheet: View {
                         if isVideo, Upscaler.shared.available, max(size.width, size.height) > CGFloat(max(p.width, p.height)) + 1 {
                             HStack(spacing: 5) {
                                 Image(systemName: "arrow.up.left.and.arrow.down.right").font(.system(size: 9.5, weight: .semibold))
-                                Text("Upscaled from \(min(p.width, p.height))p").font(.system(size: 11, weight: .medium))
+                                Text(EditroomLocalization.format("Upscaled from %lldp", min(p.width, p.height))).font(.system(size: 11, weight: .medium))
                             }
                             .foregroundStyle(Color(hex: 0xF2F2F0))
                             .padding(.horizontal, 7)
@@ -254,7 +254,7 @@ struct ExportSheet: View {
                     Spacer(minLength: 8)
                     statDivider
                     Spacer(minLength: 8)
-                    stat("doc", "\(out.clips.count) clips")
+                    stat("doc", EditroomLocalization.format("%lld clips", out.clips.count))
                 } else if isVideo {
                     stat("display", "\(Int(size.width)) × \(Int(size.height))")
                     Spacer(minLength: 8)

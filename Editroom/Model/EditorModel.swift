@@ -899,10 +899,14 @@ final class EditorModel: ObservableObject {
         }
     }
 
-    var title: String {
+    private var projectFilenameTitle: String? {
         if needsRestore, let last = lastSession, last != "untitled" { return URL(fileURLWithPath: last).deletingPathExtension().lastPathComponent }
-        return fileURL?.deletingPathExtension().lastPathComponent ?? "Untitled"
+        return fileURL?.deletingPathExtension().lastPathComponent
     }
+
+    // Keep project filenames and MCP's default export names independent of the display language.
+    var title: String { projectFilenameTitle ?? "Untitled" }
+    var displayTitle: String { projectFilenameTitle ?? EditroomLocalization.text("Untitled") }
     /// For its tab: unsaved changes, including ones waiting in a tab not reopened yet.
     var showsUnsaved: Bool {
         guard needsRestore, let last = lastSession else { return isDirty }
@@ -3080,7 +3084,7 @@ final class EditorModel: ObservableObject {
             if fileURL != nil { autosaveNow(); return true }
             let alert = EditroomAlert()
             alert.messageText = EditroomLocalization.text("Discard unsaved changes?")
-            alert.informativeText = EditroomLocalization.format("Your changes to “%@” will be lost.", title)
+            alert.informativeText = EditroomLocalization.format("Your changes to “%@” will be lost.", displayTitle)
             alert.addButton(withTitle: EditroomLocalization.text("Discard"))
             alert.addButton(withTitle: EditroomLocalization.text("Cancel"))
             guard alert.runModal() == .alertFirstButtonReturn else { return false }
@@ -3090,7 +3094,7 @@ final class EditorModel: ObservableObject {
         commitLive()
         guard isDirty, !(project.clips.isEmpty && project.assets.isEmpty) else { return true }
         let alert = EditroomAlert()
-        alert.messageText = EditroomLocalization.format("Save changes to “%@”?", title)
+        alert.messageText = EditroomLocalization.format("Save changes to “%@”?", displayTitle)
         alert.informativeText = EditroomLocalization.text("Your changes will be lost if you don't save them.")
         alert.addButton(withTitle: EditroomLocalization.text("Save"))
         alert.addButton(withTitle: EditroomLocalization.text("Cancel"))

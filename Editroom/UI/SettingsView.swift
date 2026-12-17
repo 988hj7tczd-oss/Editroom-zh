@@ -450,7 +450,7 @@ private struct ShortcutSettings: View {
     private func matches(_ a: ShortcutAction) -> Bool {
         let q = search.trimmingCharacters(in: .whitespaces).lowercased()
         guard !q.isEmpty else { return true }
-        return a.title.lowercased().contains(q) || keys.combos(a).contains { $0.display.lowercased().contains(q) }
+        return a.title.lowercased().contains(q) || EditroomLocalization.text(a.title).lowercased().contains(q) || keys.combos(a).contains { $0.display.lowercased().contains(q) }
     }
 
     var body: some View {
@@ -495,7 +495,7 @@ private struct ShortcutSettings: View {
 
             Divider().overlay(Theme.stroke)
             HStack {
-                Text(recorder.note ?? (keys.recording != nil ? "Press the new shortcut, or Esc to cancel." : "Click a shortcut to change it. Right-click for more."))
+                Text(EditroomLocalization.text(recorder.note ?? (keys.recording != nil ? "Press the new shortcut, or Esc to cancel." : "Click a shortcut to change it. Right-click for more.")))
                     .font(.system(size: 11.5))
                     .foregroundStyle(recorder.note != nil ? Theme.text : Theme.textDim)
                     .lineLimit(2)
@@ -541,7 +541,7 @@ private struct ShortcutRow: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Text(action.title)
+            Text(EditroomLocalization.text(action.title))
                 .font(.system(size: 12.5))
                 .foregroundStyle(Theme.text)
             if keys.isChanged(action) {
@@ -574,7 +574,7 @@ private struct ShortcutRow: View {
             Button("Change Shortcut") { recorder.start(action) }
             Button("Remove Shortcut") { keys.clear(action) }
                 .disabled(keys.combos(action).isEmpty)
-            Button("Restore Default (\(action.defaults.map(\.display).joined(separator: ", ")))") { keys.reset(action) }
+            Button(EditroomLocalization.format("Restore Default (%@)", action.defaults.map(\.display).joined(separator: ", "))) { keys.reset(action) }
                 .disabled(!keys.isChanged(action))
         }
     }
