@@ -2,6 +2,8 @@
 
 # Editroom
 
+[简体中文说明](README.zh-CN.md)
+
 Fast and powerful video editing for Mac. Free, open source, and always yours.
 
 Editroom has the pro editing tools you need — color grading, speed ramps, transitions, audio mixing, loudness targets and exports in any shape — in a 7.5 MB app that plays 4K in realtime, with no proxies or buffering. Say what you want and watch Claude, ChatGPT or your Mac cut it for you.

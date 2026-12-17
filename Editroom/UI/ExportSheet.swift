@@ -116,8 +116,8 @@ struct ExportSheet: View {
             }
             if let r = model.project.playRange {
                 row("Range") {
-                    SheetMenu(label: settings.rangeOnly ? "In to out · " + RangeReadout.length(r.end - r.start) : "Whole timeline", height: h) {
-                        Button("In to out · " + RangeReadout.length(r.end - r.start)) { settings.rangeOnly = true; player.load(model, project: settings.output(model.project)) }
+                    SheetMenu(label: settings.rangeOnly ? EditroomLocalization.format("In to out · %@", RangeReadout.length(r.end - r.start)) : "Whole timeline", height: h) {
+                        Button(EditroomLocalization.format("In to out · %@", RangeReadout.length(r.end - r.start))) { settings.rangeOnly = true; player.load(model, project: settings.output(model.project)) }
                         Button("Whole timeline") { settings.rangeOnly = false; player.load(model, project: model.project) }
                     }
                 }
@@ -202,7 +202,7 @@ struct ExportSheet: View {
 
     private func row<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
         HStack(spacing: 0) {
-            Text(title)
+            Text(EditroomLocalization.text(title))
                 .font(.system(size: 11.5))
                 .foregroundStyle(SheetStyle.label)
                 .frame(width: 84, alignment: .leading)
@@ -375,7 +375,7 @@ struct ExportSheet: View {
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true
         panel.directoryURL = folder
-        panel.prompt = "Choose"
+        panel.prompt = EditroomLocalization.text("Choose")
         if panel.runModal() == .OK, let url = panel.url { folder = url }
     }
 
@@ -392,10 +392,10 @@ struct ExportSheet: View {
         let url = folder.appendingPathComponent(clean + "." + settings.fileExtension)
         if FileManager.default.fileExists(atPath: url.path) {
             let alert = EditroomAlert()
-            alert.messageText = "Replace “\(url.lastPathComponent)”?"
-            alert.informativeText = "A file with this name already exists in \(folder.lastPathComponent)."
-            alert.addButton(withTitle: "Replace")
-            alert.addButton(withTitle: "Cancel")
+            alert.messageText = EditroomLocalization.format("Replace “%@”?", url.lastPathComponent)
+            alert.informativeText = EditroomLocalization.format("A file with this name already exists in %@.", folder.lastPathComponent)
+            alert.addButton(withTitle: EditroomLocalization.text("Replace"))
+            alert.addButton(withTitle: EditroomLocalization.text("Cancel"))
             guard alert.runModal() == .alertFirstButtonReturn else { return }
         }
         model.commitLive()
@@ -712,7 +712,7 @@ struct PillButton: View {
 
     var body: some View {
         Button(action: action) {
-            Text(title)
+            Text(EditroomLocalization.text(title))
                 .font(.system(size: 11.5, weight: .semibold))
                 .foregroundStyle(prominent ? Theme.onText : Theme.text)
                 .padding(.horizontal, large ? 18 : 15)
@@ -761,7 +761,7 @@ private struct SheetMenu<Content: View>: View {
                 if let symbol {
                     Image(systemName: symbol).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.accent)
                 }
-                Text(label).font(.system(size: 11.5, weight: .medium)).foregroundStyle(SheetStyle.text).lineLimit(1)
+                Text(EditroomLocalization.text(label)).font(.system(size: 11.5, weight: .medium)).foregroundStyle(SheetStyle.text).lineLimit(1)
                 Spacer(minLength: 4)
                 Image(systemName: "chevron.down").font(.system(size: 8.5, weight: .bold)).foregroundStyle(SheetStyle.text.opacity(0.85))
             }

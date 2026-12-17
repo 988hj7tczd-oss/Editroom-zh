@@ -96,7 +96,7 @@ struct MagicPopover: View {
             // Laid out like the AI tabs, with ideas Local can do.
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Text(hasEdit ? "What should change?" : "What should it make?")
+                    Text(EditroomLocalization.text(hasEdit ? "What should change?" : "What should it make?"))
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(Theme.text)
                     Spacer()
@@ -235,11 +235,11 @@ private struct Centered<Buttons: View>: View {
         VStack(spacing: 0) {
             VStack(spacing: 0) {
                 logo.padding(.bottom, 7)
-                Text(title)
+                Text(EditroomLocalization.text(title))
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Theme.text)
                     .padding(.bottom, 3)
-                Text(text)
+                Text(EditroomLocalization.text(text))
                     .font(.system(size: 11.5))
                     .foregroundStyle(Theme.textDim)
                     .multilineTextAlignment(.center)
@@ -312,7 +312,7 @@ private struct PromptForm: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text(hasEdit ? "What should change?" : "What should it make?")
+                Text(EditroomLocalization.text(hasEdit ? "What should change?" : "What should it make?"))
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Theme.text)
                 Spacer()
@@ -396,7 +396,7 @@ private struct IdeasMenu: View {
             if i > 0 { menu.addItem(.separator()) }
             menu.addItem(NSMenuItem.sectionHeader(title: title))
             for idea in ideas {
-                let item = ActionItem(idea.name) { use(idea.prompt) }
+                let item = ActionItem(EditroomLocalization.text(idea.name)) { use(idea.prompt) }
                 item.image = NSImage(systemSymbolName: idea.symbol, accessibilityDescription: nil)
                 menu.addItem(item)
             }
@@ -431,7 +431,7 @@ private struct HistoryMenu: View {
     private func open() {
         let menu = NSMenu()
         menu.autoenablesItems = false
-        menu.addItem(NSMenuItem.sectionHeader(title: "History"))
+        menu.addItem(NSMenuItem.sectionHeader(title: EditroomLocalization.text("History")))
         let entries = model.magicHistory
         if entries.isEmpty {
             menu.addItem(ActionItem("Prompts you send show up here.", enabled: false) {})
@@ -979,7 +979,7 @@ private struct AIChip: View {
                 row = ActionItem("Local") { ai.tab = .local }
                 let apple = NSImage(systemSymbolName: "apple.logo", accessibilityDescription: nil)?
                     .withSymbolConfiguration(.init(pointSize: 13, weight: .semibold).applying(.init(paletteColors: [.labelColor])))
-                row.attributedTitle = Self.titled("Local", apple)
+                row.attributedTitle = Self.titled(EditroomLocalization.text("Local"), apple)
             }
             row.state = ai.tab == tab ? .on : .off
             menu.addItem(row)
@@ -1008,7 +1008,7 @@ private struct AIChip: View {
     }
 
     private var title: String {
-        guard let kind = ai.tab.kind else { return "Local" }
+        guard let kind = ai.tab.kind else { return EditroomLocalization.text("Local") }
         return ai.available.contains(kind) ? ai.modelName(for: kind) : kind.name
     }
 }

@@ -1342,7 +1342,7 @@ struct InspectorView: View {
     private func chooseCube() -> String? {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [UTType(filenameExtension: "cube") ?? .data]
-        panel.prompt = "Load"
+        panel.prompt = EditroomLocalization.text("Load")
         guard panel.runModal() == .OK, let url = panel.url else { return nil }
         guard GradeBaker.cubeFile(url.path) != nil else {
             model.importError = "“\(url.lastPathComponent)” isn't a 3D .cube LUT this app can read."
@@ -1653,7 +1653,7 @@ private struct InspectorSection<Content: View>: View {
                             .font(.system(size: 7.5, weight: .bold))
                             .rotationEffect(.degrees(collapsed ? 0 : 90))
                             .frame(width: 8)
-                        Text(title.uppercased())
+                        Text(EditroomLocalization.text(title).uppercased())
                             .font(Theme.label())
                             .kerning(1.6)
                             // Always whole, however much the eye and the rest of the row take.

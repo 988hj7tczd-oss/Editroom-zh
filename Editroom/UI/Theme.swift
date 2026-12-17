@@ -258,7 +258,7 @@ final class ThemeStore: ObservableObject {
     /// The windows' own colours, and light or dark for what macOS draws.
     func apply() {
         NSApp.appearance = NSAppearance(named: resolved.isLight ? .aqua : .darkAqua)
-        for window in NSApp.windows where window.canBecomeMain || window.title == "Settings" {
+        for window in NSApp.windows where window.canBecomeMain || window.title == "Settings" || window.title == EditroomLocalization.text("Settings") {
             window.backgroundColor = Theme.NS.panel
         }
         TimelineCanvas.current?.needsDisplay = true

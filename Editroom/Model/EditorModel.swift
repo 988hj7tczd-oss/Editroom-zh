@@ -1600,7 +1600,7 @@ final class EditorModel: ObservableObject {
         panel.allowsMultipleSelection = true
         panel.canChooseDirectories = true
         panel.allowedContentTypes = Self.importTypes
-        panel.prompt = "Import"
+        panel.prompt = EditroomLocalization.text("Import")
         guard panel.runModal() == .OK else { return }
         importFiles(panel.urls)
     }
@@ -1885,7 +1885,7 @@ final class EditorModel: ObservableObject {
         guard let f = project.folders?.first(where: { $0.id == id }) else { return }
         let panel = NSOpenPanel()
         panel.message = "Locate the folder “\(f.name)”"
-        panel.prompt = "Locate"
+        panel.prompt = EditroomLocalization.text("Locate")
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         guard panel.runModal() == .OK, let url = panel.url else { return }
@@ -2032,8 +2032,8 @@ final class EditorModel: ObservableObject {
                 ? (folders.isEmpty ? "Delete “\(names[0])”?" : "Delete the folder “\(names[0])”?")
                 : "Delete \(names.count) items?"
             alert.informativeText = "\(clipCount) clip\(clipCount == 1 ? " on the timeline uses" : "s on the timeline use") \(names.count == 1 ? "it" : "them") and will be deleted too. The files stay on your Mac, and Undo brings everything back."
-            alert.addButton(withTitle: "Delete")
-            alert.addButton(withTitle: "Cancel")
+            alert.addButton(withTitle: EditroomLocalization.text("Delete"))
+            alert.addButton(withTitle: EditroomLocalization.text("Cancel"))
             guard alert.runModal() == .alertFirstButtonReturn else { return }
         }
         let importing = importingFolders
@@ -2395,7 +2395,7 @@ final class EditorModel: ObservableObject {
         // Nothing could be captioned: say why, rather than nothing happening.
         let sound = project.captionTargets(selection)
         let alert = EditroomAlert()
-        alert.messageText = "Nothing to caption"
+        alert.messageText = EditroomLocalization.text("Nothing to caption")
         alert.informativeText = selection.isEmpty
             ? "Captions come from what's said in clips of people talking. Add some to the timeline, or pick a clip with sound."
             : sound.isEmpty ? "The picked clips have no sound to caption."
@@ -2443,7 +2443,7 @@ final class EditorModel: ObservableObject {
             guard !CommandLine.arguments.contains("--selftest") else { return }
             let name = clips.count == 1 ? clips[0].assetID.flatMap { self.project.asset($0)?.name } : nil
             let alert = EditroomAlert()
-            alert.messageText = "No speech found"
+            alert.messageText = EditroomLocalization.text("No speech found")
             alert.informativeText = (name.map { "Nothing is said in \($0)" } ?? "Nothing is said in the picked clips")
                 + ". Captions come from what's said, and this seems to be only music or other sound."
             alert.runModal()
@@ -3079,10 +3079,10 @@ final class EditorModel: ObservableObject {
             guard !quitting, isDirty, !project.clips.isEmpty else { return true }
             if fileURL != nil { autosaveNow(); return true }
             let alert = EditroomAlert()
-            alert.messageText = "Discard unsaved changes?"
-            alert.informativeText = "Your changes to “\(title)” will be lost."
-            alert.addButton(withTitle: "Discard")
-            alert.addButton(withTitle: "Cancel")
+            alert.messageText = EditroomLocalization.text("Discard unsaved changes?")
+            alert.informativeText = EditroomLocalization.format("Your changes to “%@” will be lost.", title)
+            alert.addButton(withTitle: EditroomLocalization.text("Discard"))
+            alert.addButton(withTitle: EditroomLocalization.text("Cancel"))
             guard alert.runModal() == .alertFirstButtonReturn else { return false }
             dropUnsaved()
             return true
@@ -3090,11 +3090,11 @@ final class EditorModel: ObservableObject {
         commitLive()
         guard isDirty, !(project.clips.isEmpty && project.assets.isEmpty) else { return true }
         let alert = EditroomAlert()
-        alert.messageText = "Save changes to “\(title)”?"
-        alert.informativeText = "Your changes will be lost if you don't save them."
-        alert.addButton(withTitle: "Save")
-        alert.addButton(withTitle: "Cancel")
-        let dont = alert.addButton(withTitle: "Don't Save")
+        alert.messageText = EditroomLocalization.format("Save changes to “%@”?", title)
+        alert.informativeText = EditroomLocalization.text("Your changes will be lost if you don't save them.")
+        alert.addButton(withTitle: EditroomLocalization.text("Save"))
+        alert.addButton(withTitle: EditroomLocalization.text("Cancel"))
+        let dont = alert.addButton(withTitle: EditroomLocalization.text("Don't Save"))
         dont.keyEquivalent = "d"
         dont.keyEquivalentModifierMask = .command
         switch alert.runModal() {
@@ -3397,7 +3397,7 @@ final class EditorModel: ObservableObject {
         let original = URL(fileURLWithPath: asset.path)
         let panel = NSOpenPanel()
         panel.message = "Locate “\(original.lastPathComponent)”"
-        panel.prompt = "Locate"
+        panel.prompt = EditroomLocalization.text("Locate")
         panel.allowedContentTypes = Self.importTypes
         panel.allowsOtherFileTypes = true
         panel.nameFieldStringValue = original.lastPathComponent
@@ -3420,7 +3420,7 @@ final class EditorModel: ObservableObject {
             let alert = EditroomAlert()
             alert.messageText = "The folder “\(f.name)” is missing"
             alert.informativeText = "\(n) item\(n == 1 ? " in it can't" : "s in it can't") be found. Locate the folder and everything in it is found again."
-            alert.addButton(withTitle: "Locate…")
+            alert.addButton(withTitle: EditroomLocalization.text("Locate…"))
             alert.addButton(withTitle: "Not Now")
             if alert.runModal() == .alertFirstButtonReturn { locateFolder(f.id) }
             return
@@ -3430,7 +3430,7 @@ final class EditorModel: ObservableObject {
         alert.messageText = missing.count == 1 ? "1 media file is missing" : "\(missing.count) media files are missing"
         alert.informativeText = names.joined(separator: "\n") + (missing.count > names.count ? "\n…" : "")
             + "\n\nLocate one and any others in the same folder are found too."
-        alert.addButton(withTitle: "Locate…")
+        alert.addButton(withTitle: EditroomLocalization.text("Locate…"))
         alert.addButton(withTitle: "Not Now")
         if alert.runModal() == .alertFirstButtonReturn { locate(first.id, thenOthers: true) }
     }

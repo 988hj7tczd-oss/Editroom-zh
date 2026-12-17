@@ -1156,32 +1156,32 @@ final class TimelineCanvas: NSView {
         if inCaptionRow(p) {
             if let b = captionHit(at: p) {
                 if !model.captionSelection.contains(b.id) { model.selectCaptions([b.id]) }
-                menu.addItem(ActionItem("Edit Caption") {
+                menu.addItem(ActionItem(EditroomLocalization.text("Edit Caption")) {
                     model.seek(to: (b.start + b.end) / 2)
                     model.captionEditRequest = b.id
                 })
-                menu.addItem(ActionItem(model.captionSelection.count > 1 ? "Delete Captions" : "Delete Caption") { model.deleteSelectedCaptions() })
-                menu.addItem(ActionItem("Remove Captions from Clip") { model.removeCaptions(from: [b.clipID]) })
+                menu.addItem(ActionItem(EditroomLocalization.text(model.captionSelection.count > 1 ? "Delete Captions" : "Delete Caption")) { model.deleteSelectedCaptions() })
+                menu.addItem(ActionItem(EditroomLocalization.text("Remove Captions from Clip")) { model.removeCaptions(from: [b.clipID]) })
                 menu.addItem(.separator())
             }
             let hidden = model.project.captions?.hidden ?? false
-            menu.addItem(ActionItem(hidden ? "Show Captions" : "Hide Captions") { model.setCaptionsHidden(!hidden) })
-            menu.addItem(ActionItem("Delete Caption Track") { model.removeCaptionTrack() })
+            menu.addItem(ActionItem(EditroomLocalization.text(hidden ? "Show Captions" : "Hide Captions")) { model.setCaptionsHidden(!hidden) })
+            menu.addItem(ActionItem(EditroomLocalization.text("Delete Caption Track")) { model.removeCaptionTrack() })
             return menu
         }
 
         if let h = hit(at: p) {
             if !model.selection.contains(h.clip.id) { model.selection = model.project.linked([h.clip.id]) }
             let t = model.playhead
-            menu.addItem(ActionItem("Split at Playhead", enabled: t > h.clip.start && t < h.clip.end) { model.splitAtPlayhead() })
-            menu.addItem(ActionItem("Detach Audio", enabled: model.selectionIsLinked) { model.detachAudio() })
-            menu.addItem(ActionItem("Reveal in Media", enabled: h.clip.assetID.flatMap { model.project.asset($0) } != nil) { model.revealInMedia(h.clip.id) })
+            menu.addItem(ActionItem(EditroomLocalization.text("Split at Playhead"), enabled: t > h.clip.start && t < h.clip.end) { model.splitAtPlayhead() })
+            menu.addItem(ActionItem(EditroomLocalization.text("Detach Audio"), enabled: model.selectionIsLinked) { model.detachAudio() })
+            menu.addItem(ActionItem(EditroomLocalization.text("Reveal in Media"), enabled: h.clip.assetID.flatMap { model.project.asset($0) } != nil) { model.revealInMedia(h.clip.id) })
             if h.clip.kind.usesSource {
-                menu.addItem(ActionItem("Freeze Frame at Playhead", enabled: h.clip.kind == .video && !h.clip.isFreeze && t >= h.clip.start && t < h.clip.end) { model.freezeFrame() })
-                menu.addItem(ActionItem(!h.clip.isReversed ? "Reverse" : "Play Forwards", enabled: !h.clip.isFreeze) { model.reverseSelection() })
+                menu.addItem(ActionItem(EditroomLocalization.text("Freeze Frame at Playhead"), enabled: h.clip.kind == .video && !h.clip.isFreeze && t >= h.clip.start && t < h.clip.end) { model.freezeFrame() })
+                menu.addItem(ActionItem(EditroomLocalization.text(!h.clip.isReversed ? "Reverse" : "Play Forwards"), enabled: !h.clip.isFreeze) { model.reverseSelection() })
             }
             if h.clip.playsSource {
-                let speed = NSMenuItem(title: "Speed", action: nil, keyEquivalent: "")
+                let speed = NSMenuItem(title: EditroomLocalization.text("Speed"), action: nil, keyEquivalent: "")
                 let sub = NSMenu()
                 sub.autoenablesItems = false
                 for pct in [25, 50, 100, 200, 400, 800, 1600, 3000] {
@@ -1194,13 +1194,13 @@ final class TimelineCanvas: NSView {
             if h.clip.kind != .audio {
                 let project = model.project
                 func transitionMenu(_ title: String, into clip: Clip) -> NSMenuItem {
-                    let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+                    let item = NSMenuItem(title: EditroomLocalization.text(title), action: nil, keyEquivalent: "")
                     let sub = NSMenu()
                     sub.autoenablesItems = false
-                    sub.addItem(ActionItem("None", checked: clip.transitionIn == nil) { model.setTransition(into: clip.id, nil) })
+                    sub.addItem(ActionItem(EditroomLocalization.text("None"), checked: clip.transitionIn == nil) { model.setTransition(into: clip.id, nil) })
                     sub.addItem(.separator())
                     for kind in TransitionKind.allCases {
-                        sub.addItem(ActionItem(kind.label, checked: clip.transitionIn?.kind == kind) {
+                        sub.addItem(ActionItem(EditroomLocalization.text(kind.label), checked: clip.transitionIn?.kind == kind) {
                             var t = clip.transitionIn ?? Transition()
                             t.kind = kind
                             model.setTransition(into: clip.id, t)
@@ -1213,15 +1213,15 @@ final class TimelineCanvas: NSView {
                 if let next = project.next(touching: h.clip) { menu.addItem(transitionMenu("Transition Out", into: next)) }
             }
             if h.clip.kind == .audio {
-                menu.addItem(ActionItem("Even Out Levels") { model.evenOutLevels() })
+                menu.addItem(ActionItem(EditroomLocalization.text("Even Out Levels")) { model.evenOutLevels() })
             }
             // Captions from what's said in the clip's sound.
             if !model.project.captionTargets(model.selection).isEmpty {
                 let title = model.captionsMenuTitle
-                menu.addItem(ActionItem(title, enabled: title == "Remove Captions" || Transcripts.available) { model.captionsFromMenu() })
+                menu.addItem(ActionItem(EditroomLocalization.text(title), enabled: title == "Remove Captions" || Transcripts.available) { model.captionsFromMenu() })
             }
             if h.clip.fadeIn > 0 || h.clip.fadeOut > 0 {
-                menu.addItem(ActionItem("Remove Fades") {
+                menu.addItem(ActionItem(EditroomLocalization.text("Remove Fades")) {
                     let ids = model.selection
                     model.mutate { proj in
                         for i in proj.clips.indices where ids.contains(proj.clips[i].id) {
@@ -1234,35 +1234,35 @@ final class TimelineCanvas: NSView {
             // Everything about the clip, then just its grade (Color, Hue/Saturation and Levels).
             menu.addItem(.separator())
             let groups = Set(model.project.clips.filter { model.selection.contains($0.id) }.map { $0.linkID ?? $0.id }).count
-            menu.addItem(ActionItem("Copy Properties", enabled: model.canCopyProperties) { model.copyProperties() })
-            menu.addItem(ActionItem(groups > 1 ? "Paste Properties to \(groups) Clips" : "Paste Properties", enabled: model.canPasteProperties) { model.pasteProperties() })
+            menu.addItem(ActionItem(EditroomLocalization.text("Copy Properties"), enabled: model.canCopyProperties) { model.copyProperties() })
+            menu.addItem(ActionItem(groups > 1 ? EditroomLocalization.format("Paste Properties to %lld Clips", groups) : EditroomLocalization.text("Paste Properties"), enabled: model.canPasteProperties) { model.pasteProperties() })
             if h.clip.kind != .audio {
-                menu.addItem(ActionItem("Copy Grade", enabled: model.canCopyGrade) { model.copyGrade() })
+                menu.addItem(ActionItem(EditroomLocalization.text("Copy Grade"), enabled: model.canCopyGrade) { model.copyGrade() })
                 let count = model.project.clips.filter { model.selection.contains($0.id) && $0.kind != .audio }.count
-                menu.addItem(ActionItem(count > 1 ? "Paste Grade to \(count) Clips" : "Paste Grade", enabled: model.canPasteGrade) { model.pasteGrade() })
+                menu.addItem(ActionItem(count > 1 ? EditroomLocalization.format("Paste Grade to %lld Clips", count) : EditroomLocalization.text("Paste Grade"), enabled: model.canPasteGrade) { model.pasteGrade() })
             }
             if h.clip.kind == .video, let asset = model.project.asset(h.clip.assetID ?? UUID()) {
                 menu.addItem(.separator())
-                menu.addItem(ActionItem("Match Sequence to Clip", enabled: !model.sequenceMatches(asset)) { model.matchSequence(to: asset) })
+                menu.addItem(ActionItem(EditroomLocalization.text("Match Sequence to Clip"), enabled: !model.sequenceMatches(asset)) { model.matchSequence(to: asset) })
             }
             menu.addItem(.separator())
-            menu.addItem(ActionItem("Delete") { model.deleteSelection() })
-            menu.addItem(ActionItem("Ripple Delete") { model.deleteSelection(ripple: true) })
+            menu.addItem(ActionItem(EditroomLocalization.text("Delete")) { model.deleteSelection() })
+            menu.addItem(ActionItem(EditroomLocalization.text("Ripple Delete")) { model.deleteSelection(ripple: true) })
         } else {
             // Empty space on a track: offer to close the gap here, or every gap on the track.
             if case .track(let track, _) = lane(atY: p.y), !track.locked {
                 let t = time(atX: p.x)
-                menu.addItem(ActionItem("Delete Gap", enabled: model.project.gap(on: track.id, at: t) != nil) {
+                menu.addItem(ActionItem(EditroomLocalization.text("Delete Gap"), enabled: model.project.gap(on: track.id, at: t) != nil) {
                     model.deleteGap(on: track.id, at: t)
                 })
-                menu.addItem(ActionItem("Close All Gaps on Track") { model.closeAllGaps(on: [track.id]) })
+                menu.addItem(ActionItem(EditroomLocalization.text("Close All Gaps on Track")) { model.closeAllGaps(on: [track.id]) })
                 menu.addItem(.separator())
             }
-            menu.addItem(ActionItem("Add Video Track") { model.addTrack(.video) })
-            menu.addItem(ActionItem("Add Audio Track") { model.addTrack(.audio) })
+            menu.addItem(ActionItem(EditroomLocalization.text("Add Video Track")) { model.addTrack(.video) })
+            menu.addItem(ActionItem(EditroomLocalization.text("Add Audio Track")) { model.addTrack(.audio) })
             if case .track(let track, _) = lane(atY: p.y), model.project.tracks(track.kind).count > 1 {
                 menu.addItem(.separator())
-                menu.addItem(ActionItem("Delete Track") { model.removeTrack(track.id) })
+                menu.addItem(ActionItem(EditroomLocalization.text("Delete Track")) { model.removeTrack(track.id) })
             }
         }
         return menu

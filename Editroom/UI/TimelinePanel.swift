@@ -100,7 +100,7 @@ struct RangeReadout: View {
     private func point(_ label: String, _ t: Double) -> some View {
         Button { model.seek(to: t) } label: {
             HStack(spacing: 5) {
-                Text(label).font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.textFaint)
+                Text(EditroomLocalization.text(label)).font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.textFaint)
                 Text(Timecode.string(t, fps: model.project.fps))
                     .font(.system(size: 11, weight: .medium, design: .monospaced))
                     .foregroundStyle(Theme.text)
@@ -137,7 +137,7 @@ struct ToolKey: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.12), value: hovering)
-        .help(help)
+        .help(EditroomLocalization.text(help))
     }
 }
 
@@ -154,7 +154,7 @@ struct ToggleChip: View {
             // On is the same grey as the Split and Delete commands, off matches a disabled Delete: its
             // own 0.4 with macOS halving a disabled button again, so 0.2. Neither has a key behind it,
             // only a faint one on hover.
-            Text(title).font(.system(size: 11.5, weight: .medium))
+            Text(EditroomLocalization.text(title)).font(.system(size: 11.5, weight: .medium))
             .foregroundStyle(on ? (hovering ? Theme.text : Theme.textDim) : Theme.textDim.opacity(hovering ? 0.6 : 0.2))
             .padding(.horizontal, 10)
             .frame(height: 24)
@@ -164,7 +164,7 @@ struct ToggleChip: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.12), value: hovering)
-        .help(help)
+        .help(EditroomLocalization.text(help))
     }
 }
 
@@ -178,7 +178,7 @@ struct TextAction: View {
 
     var body: some View {
         Button(action: action) {
-            Text(title)
+            Text(EditroomLocalization.text(title))
                 .font(.system(size: 11.5, weight: .medium))
                 .foregroundStyle(hovering ? Theme.text : Theme.textDim)
                 .padding(.horizontal, 9)
@@ -190,7 +190,7 @@ struct TextAction: View {
         .opacity(enabled ? 1 : 0.4)
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.12), value: hovering)
-        .help(help)
+        .help(EditroomLocalization.text(help))
     }
 }
 
@@ -722,7 +722,7 @@ struct MiniKey: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.12), value: hovering)
-        .help(help)
+        .help(EditroomLocalization.text(help))
     }
 }
 
@@ -748,7 +748,7 @@ struct LetterToggle: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.12), value: hovering)
-        .help(help)
+        .help(EditroomLocalization.text(help))
     }
 }
 
