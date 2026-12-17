@@ -119,7 +119,7 @@ struct WindowRoot: View {
                                 .padding(.trailing, 8)
                         }
                         PillButton(title: "Export", prominent: true) { model.showExport = true }
-                            .help("Export (\(ShortcutStore.shared.combos(.export).first?.display ?? "⌘E"))")
+                            .help(EditroomLocalization.format("Export (%@)", ShortcutStore.shared.combos(.export).first?.display ?? "⌘E"))
                     }
                     .frame(width: max(560, width - 104))
                     .id(themes.look)
@@ -301,7 +301,7 @@ struct MagicButton: View {
     /// Who's working, in the button: Claude or ChatGPT, or Local for Editroom's own cut.
     private var worker: String? {
         if ai.running { return ai.agent?.name }
-        return state.busy || state.stage != nil ? "Local" : nil
+        return state.busy || state.stage != nil ? EditroomLocalization.text("Local") : nil
     }
     /// While Magic works, hovering offers Stop in the same space.
     private var offerStop: Bool { working && hovering }
@@ -330,7 +330,7 @@ struct MagicButton: View {
             // Right-aligned, so it grows to the left, away from the button.
             // Kept at its own size (long ones cut short by hand): in the toolbar, anything that can
             // shrink is shrunk, and the button must never be.
-            Text(Self.clipped(status ?? ""))
+            Text(Self.clipped(EditroomLocalization.text(status ?? "")))
                 .font(.system(size: 11.5))
                 .foregroundStyle(Theme.text.opacity(0.6))
                 .monospacedDigit()
@@ -357,14 +357,14 @@ struct MagicButton: View {
             ZStack {
                 // Sized for who's working (or Magic), with room for Stop: it changes size only when a run
                 // starts or ends, never during one.
-                face(worker ?? "Magic", spinning: worker != nil).hidden()
-                face("Stop", icon: "stop.fill").hidden()
+                face(worker ?? EditroomLocalization.text("Magic"), spinning: worker != nil).hidden()
+                face(EditroomLocalization.text("Stop"), icon: "stop.fill").hidden()
                 Group {
                     if let worker {
                         face(worker, spinning: true)
                     } else {
                         // Finished while away: sparkles until they're back.
-                        face("Magic", icon: ai.ready != nil ? "sparkles" : "wand.and.sparkles")
+                        face(EditroomLocalization.text("Magic"), icon: ai.ready != nil ? "sparkles" : "wand.and.sparkles")
                     }
                 }
                 .opacity(offerStop ? 0 : 1)

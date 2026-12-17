@@ -83,7 +83,7 @@ struct LibraryView: View {
                 if let folder {
                     MediaTitle(model: model, tree: tree, folder: folder)
                 } else {
-                    Text("MEDIA")
+                    Text(EditroomLocalization.text("MEDIA"))
                         .font(Theme.label())
                         .kerning(1.6)
                         .foregroundStyle(Theme.textDim)
@@ -108,7 +108,7 @@ struct LibraryView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     if model.project.assets.isEmpty && folders.isEmpty && model.incomingFiles.isEmpty {
                         SearchField(text: $search)
-                        Text("Imported media\nappears here")
+                        Text(EditroomLocalization.text("Imported media\nappears here"))
                             .font(.system(size: 11.5))
                             .foregroundStyle(Theme.textFaint)
                             .multilineTextAlignment(.center)
@@ -172,7 +172,7 @@ struct LibraryView: View {
                             }
                         }
                         if shown.isEmpty && folders.isEmpty && (model.incomingFiles.isEmpty || searching) {
-                            Text(search.contains("\"") || search.contains("“") ? "Nothing says \(search)" : "No media matches “\(search)”")
+                            Text(EditroomLocalization.format(search.contains("\"") || search.contains("“") ? "Nothing says %@" : "No media matches “%@”", search))
                                 .font(.system(size: 11.5))
                                 .foregroundStyle(Theme.textFaint)
                                 .frame(maxWidth: .infinity)
@@ -247,7 +247,7 @@ extension LibraryView {
             .keyboardShortcut("i", modifiers: .command)
         Divider()
         Picker("View as", selection: $layout) {
-            ForEach(MediaLayout.allCases) { Text($0.name).tag($0) }
+            ForEach(MediaLayout.allCases) { Text(EditroomLocalization.text($0.name)).tag($0) }
         }
         .pickerStyle(.inline)
     }
@@ -265,8 +265,8 @@ private struct SearchField: View {
             Image(systemName: saying ? "text.bubble" : "magnifyingglass")
                 .font(.system(size: 10.5, weight: .medium))
                 .foregroundStyle(saying ? Theme.text : Theme.textFaint)
-                .help(saying ? "Searching what's said in your clips" : "")
-            TextField(prompt, text: $text)
+                .help(saying ? EditroomLocalization.text("Searching what's said in your clips") : "")
+            TextField(EditroomLocalization.text(prompt), text: $text)
                 .textFieldStyle(.plain)
                 .font(.system(size: 11.5))
                 .foregroundStyle(Theme.text)
@@ -403,7 +403,7 @@ private struct AddButton: View {
                 model.dragPayload = payload
                 return NSItemProvider(object: ("editroom:" + (payload == .text ? "text" : "solid")) as NSString)
             }
-            .help(help)
+            .help(EditroomLocalization.text(help))
     }
 }
 
@@ -441,14 +441,14 @@ private struct AssetActions: ViewModifier {
                 if !offline {
                     // Normally automatic (when Editroom comes back to the front); this is for being sure.
                     let ids = picked && pickedCount > 1 ? model.mediaSelection : [asset.id]
-                    Button(ids.count > 1 ? "Reload \(ids.count) Items from Disk" : "Reload from Disk") {
+                    Button(ids.count > 1 ? EditroomLocalization.format("Reload %lld Items from Disk", ids.count) : EditroomLocalization.text("Reload from Disk")) {
                         Task { await model.reloadMedia(ids) }
                     }
                 }
                 Divider()
                 // The picked items when this is one of them; otherwise just this one.
                 if picked, pickedCount > 1 {
-                    Button("Delete \(pickedCount) Items") { model.deleteSelected() }
+                    Button(EditroomLocalization.format("Delete %lld Items", pickedCount)) { model.deleteSelected() }
                 } else {
                     Button("Delete") { model.removeAssets([asset.id]) }
                 }
@@ -480,8 +480,8 @@ private struct AssetRow: View {
     private var detail: String {
         switch asset.kind {
         case .video: Timecode.short(asset.duration)
-        case .audio: Timecode.short(asset.duration) + "  ·  Audio"
-        case .image: "Photo"
+        case .audio: Timecode.short(asset.duration) + "  ·  " + EditroomLocalization.text("Audio")
+        case .image: EditroomLocalization.text("Photo")
         }
     }
 
@@ -491,7 +491,7 @@ private struct AssetRow: View {
         if asset.kind != .image { parts.append(Timecode.short(asset.duration)) }
         if asset.width > 0 { parts.append("\(asset.width)×\(asset.height)") }
         if asset.kind == .video, asset.fps > 0 { parts.append(String(format: "%g fps", (asset.fps * 100).rounded() / 100)) }
-        if asset.kind == .audio { parts.append("Audio") }
+        if asset.kind == .audio { parts.append(EditroomLocalization.text("Audio")) }
         return parts.joined(separator: " · ")
     }
 
@@ -646,13 +646,15 @@ private struct FolderActions: ViewModifier {
                 Divider()
                 // The picked folders and items when this is one of them; otherwise just this folder.
                 if picked, pickedCount > 1 {
-                    Button("Delete \(pickedCount) Items") { model.deleteSelected() }
+                    Button(EditroomLocalization.format("Delete %lld Items", pickedCount)) { model.deleteSelected() }
                 } else {
                     Button("Delete Folder") { model.removeFolder(folder) }
                 }
             }
-            .help(missing ? "\(tree.name(folder)) can't be found. Right-click to locate it."
-                  : "\(tree.name(folder)) · \(tree.count(under: folder)) item\(tree.count(under: folder) == 1 ? "" : "s"). Double-click to open; it follows the folder on your Mac.")
+            .help(missing ? EditroomLocalization.format("“%@” can't be found. Right-click to locate it.", tree.name(folder))
+                  : EditroomLocalization.format(tree.count(under: folder) == 1
+                    ? "%@ · %lld item. Double-click to open; it follows the folder on your Mac."
+                    : "%@ · %lld items. Double-click to open; it follows the folder on your Mac.", tree.name(folder), tree.count(under: folder)))
     }
 
     private func open() {
@@ -750,7 +752,7 @@ private struct FolderRow: View {
                     .foregroundStyle(hovering || picked ? Theme.text : Theme.textDim)
                     .lineLimit(1)
                     .truncationMode(.middle)
-                Text(missing ? "Missing" : "\(n) item\(n == 1 ? "" : "s")")
+                Text(missing ? EditroomLocalization.text("Missing") : EditroomLocalization.format(n == 1 ? "%lld item" : "%lld items", n))
                     .font(Theme.mono(10))
                     .foregroundStyle(Theme.textFaint)
             }
@@ -794,7 +796,7 @@ private struct MediaTitle: View {
             .padding(.leading, -6)
             .onHover { hoveringBack = $0 }
             .animation(.easeOut(duration: 0.12), value: hoveringBack)
-            .help(up.map { "Back to \(tree.name($0))" } ?? "Back to Media")
+            .help(up.map { EditroomLocalization.format("Back to %@", tree.name($0)) } ?? EditroomLocalization.text("Back to Media"))
             Text(tree.name(folder).uppercased())
                 .font(Theme.label())
                 .kerning(1.6)
@@ -814,7 +816,7 @@ private struct MissingFolder: View {
     var body: some View {
         HStack(spacing: 7) {
             Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 10.5)).foregroundStyle(.yellow)
-            Text("“\(folder.name)” can't be found")
+            Text(EditroomLocalization.format("“%@” can't be found", folder.name))
                 .font(.system(size: 11))
                 .foregroundStyle(Theme.text)
                 .lineLimit(1)
@@ -918,7 +920,7 @@ private struct IncomingActions: ViewModifier {
     func body(content: Content) -> some View {
         content.contextMenu {
             let ids = model.incomingSelection.contains(id) ? model.incomingSelection : [id]
-            Button(ids.count > 1 ? "Cancel \(ids.count) Imports" : "Cancel Import") { model.cancelIncoming(ids) }
+            Button(ids.count > 1 ? EditroomLocalization.format("Cancel %lld Imports", ids.count) : EditroomLocalization.text("Cancel Import")) { model.cancelIncoming(ids) }
         }
     }
 }

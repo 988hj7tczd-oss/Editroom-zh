@@ -61,7 +61,7 @@ private struct MoreTabsButton: View {
         Button {
             let menu = NSMenu()
             for model in hidden {
-                let item = NSMenuItem(title: model.title + (model.showsUnsaved ? " •" : ""), action: #selector(MenuAction.run), keyEquivalent: "")
+                let item = NSMenuItem(title: model.displayTitle + (model.showsUnsaved ? " •" : ""), action: #selector(MenuAction.run), keyEquivalent: "")
                 let action = MenuAction { pick(model) }
                 item.target = action
                 item.representedObject = action
@@ -70,7 +70,7 @@ private struct MoreTabsButton: View {
             menu.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
         } label: {
             HStack(spacing: 5) {
-                Text("\(hidden.count) more tab\(hidden.count == 1 ? "" : "s")")
+                Text(EditroomLocalization.format(hidden.count == 1 ? "%lld more tab" : "%lld more tabs", hidden.count))
                     .font(.system(size: 12.5, weight: .medium))
                     .lineLimit(1)
                 Image(systemName: "chevron.down")
@@ -150,7 +150,7 @@ private struct TabItem: View {
         let closable = !single || !model.isBlank
         let showsClose = closable && (single ? hovering : active || hovering)
         HStack(spacing: 6) {
-            Text(model.title)
+            Text(model.displayTitle)
                 .font(.system(size: 12.5, weight: .medium))
                 .foregroundStyle(active && !single ? Theme.text : Theme.textDim)
                 .lineLimit(1)
@@ -172,7 +172,7 @@ private struct TabItem: View {
         .contentShape(Capsule())
         .onTapGesture(perform: select)
         .onHover { hovering = $0 }
-        .help(model.openPath ?? model.title)
+        .help(model.openPath ?? model.displayTitle)
         .contextMenu {
             Button("Close Tab", action: close)
             if let closeOthers { Button("Close Other Tabs", action: closeOthers) }
@@ -202,7 +202,7 @@ private struct TabCloseButton: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .help("Close Tab (\(ShortcutStore.shared.combos(.closeTab).first?.display ?? "⌘W"))")
+        .help(EditroomLocalization.format("Close Tab (%@)", ShortcutStore.shared.combos(.closeTab).first?.display ?? "⌘W"))
     }
 }
 
@@ -221,6 +221,6 @@ private struct NewTabButton: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .help("New Tab (\(ShortcutStore.shared.combos(.new).first?.display ?? "⌘N"))")
+        .help(EditroomLocalization.format("New Tab (%@)", ShortcutStore.shared.combos(.new).first?.display ?? "⌘N"))
     }
 }

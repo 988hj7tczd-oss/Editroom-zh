@@ -21,18 +21,18 @@ import Sparkle
         let downloaded = state.stage != .notDownloaded
         let alert = EditroomAlert()
         alert.icon = NSApp.applicationIconImage
-        alert.messageText = "A new version of \(name) is available!"
+        alert.messageText = EditroomLocalization.format("A new version of %@ is available!", name)
         alert.informativeText = downloaded
-            ? "\(name) \(appcastItem.displayVersionString) is ready to install — you have \(current)."
-            : "\(name) \(appcastItem.displayVersionString) is now available — you have \(current). Would you like to download it now?"
+            ? EditroomLocalization.format("%@ %@ is ready to install — you have %@.", name, appcastItem.displayVersionString, current)
+            : EditroomLocalization.format("%@ %@ is now available — you have %@. Would you like to download it now?", name, appcastItem.displayVersionString, current)
         // Always set, even with nothing listed, so the alert is the same width every time.
         alert.accessoryView = Self.list(Self.changes(in: appcastItem))
-        alert.addButton(withTitle: downloaded ? "Install and Relaunch" : "Install Update")
-        alert.addButton(withTitle: "Remind Me Later")
-        alert.addButton(withTitle: "Skip This Version")
+        alert.addButton(withTitle: EditroomLocalization.text(downloaded ? "Install and Relaunch" : "Install Update"))
+        alert.addButton(withTitle: EditroomLocalization.text("Remind Me Later"))
+        alert.addButton(withTitle: EditroomLocalization.text("Skip This Version"))
         if let updater, updater.allowsAutomaticUpdates {
             alert.showsSuppressionButton = true
-            alert.suppressionButton?.title = "Automatically download and install updates in the future"
+            alert.suppressionButton?.title = EditroomLocalization.text("Automatically download and install updates in the future")
             alert.suppressionButton?.state = updater.automaticallyDownloadsUpdates ? .on : .off
         }
         alert.layout()
@@ -162,10 +162,10 @@ import Sparkle
             alert.messageText = nsError.localizedDescription
             alert.informativeText = suggestion
         } else {
-            alert.messageText = "You’re up to date!"
-            alert.informativeText = "\(name) \(current) is currently the newest version available."
+            alert.messageText = EditroomLocalization.text("You’re up to date!")
+            alert.informativeText = EditroomLocalization.format("%@ %@ is currently the newest version available.", name, current)
         }
-        alert.addButton(withTitle: "OK")
+        alert.addButton(withTitle: EditroomLocalization.text("OK"))
         NSApp.activate()
         DispatchQueue.main.async {
             _ = alert.runModal()
@@ -178,12 +178,12 @@ import Sparkle
         let alert = EditroomAlert()
         alert.icon = NSApp.applicationIconImage
         alert.alertStyle = .warning
-        alert.messageText = "Update Error!"
+        alert.messageText = EditroomLocalization.text("Update Error!")
         let parts = [nsError.localizedDescription, nsError.localizedRecoverySuggestion]
             .compactMap { $0 }
             .filter { !$0.isEmpty }
         alert.informativeText = parts.joined(separator: "\n")
-        alert.addButton(withTitle: "OK")
+        alert.addButton(withTitle: EditroomLocalization.text("OK"))
         NSApp.activate()
         DispatchQueue.main.async {
             _ = alert.runModal()

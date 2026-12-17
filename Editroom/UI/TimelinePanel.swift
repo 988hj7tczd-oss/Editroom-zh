@@ -100,7 +100,7 @@ struct RangeReadout: View {
     private func point(_ label: String, _ t: Double) -> some View {
         Button { model.seek(to: t) } label: {
             HStack(spacing: 5) {
-                Text(label).font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.textFaint)
+                Text(EditroomLocalization.text(label)).font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.textFaint)
                 Text(Timecode.string(t, fps: model.project.fps))
                     .font(.system(size: 11, weight: .medium, design: .monospaced))
                     .foregroundStyle(Theme.text)
@@ -108,7 +108,7 @@ struct RangeReadout: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help("Go to \(label) (\(label == "In" ? "I" : "O") sets it)")
+        .help(EditroomLocalization.format("Go to %@ (%@ sets it)", EditroomLocalization.text(label), label == "In" ? "I" : "O"))
     }
 
     static func length(_ s: Double) -> String {
@@ -137,7 +137,7 @@ struct ToolKey: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.12), value: hovering)
-        .help(help)
+        .help(EditroomLocalization.text(help))
     }
 }
 
@@ -154,7 +154,7 @@ struct ToggleChip: View {
             // On is the same grey as the Split and Delete commands, off matches a disabled Delete: its
             // own 0.4 with macOS halving a disabled button again, so 0.2. Neither has a key behind it,
             // only a faint one on hover.
-            Text(title).font(.system(size: 11.5, weight: .medium))
+            Text(EditroomLocalization.text(title)).font(.system(size: 11.5, weight: .medium))
             .foregroundStyle(on ? (hovering ? Theme.text : Theme.textDim) : Theme.textDim.opacity(hovering ? 0.6 : 0.2))
             .padding(.horizontal, 10)
             .frame(height: 24)
@@ -164,7 +164,7 @@ struct ToggleChip: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.12), value: hovering)
-        .help(help)
+        .help(EditroomLocalization.text(help))
     }
 }
 
@@ -178,7 +178,7 @@ struct TextAction: View {
 
     var body: some View {
         Button(action: action) {
-            Text(title)
+            Text(EditroomLocalization.text(title))
                 .font(.system(size: 11.5, weight: .medium))
                 .foregroundStyle(hovering ? Theme.text : Theme.textDim)
                 .padding(.horizontal, 9)
@@ -190,7 +190,7 @@ struct TextAction: View {
         .opacity(enabled ? 1 : 0.4)
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.12), value: hovering)
-        .help(help)
+        .help(EditroomLocalization.text(help))
     }
 }
 
@@ -539,7 +539,7 @@ struct CaptionHeader: View {
         .onTapGesture { model.focusCaptions() }
         .help("Captions: click for their style")
         .contextMenu {
-            Button(track.hidden ? "Show Captions" : "Hide Captions") { model.setCaptionsHidden(!track.hidden) }
+            Button(EditroomLocalization.text(track.hidden ? "Show Captions" : "Hide Captions")) { model.setCaptionsHidden(!track.hidden) }
             Divider()
             Button("Delete Caption Track") { model.removeCaptionTrack() }
         }
@@ -555,7 +555,7 @@ struct AddTrackButton: View {
         Button(action: action) {
             HStack(spacing: 5) {
                 Image(systemName: "plus").font(.system(size: 9, weight: .bold))
-                Text(label).font(.system(size: 10, weight: .medium))
+                Text(EditroomLocalization.text(label)).font(.system(size: 10, weight: .medium))
                 Spacer()
             }
             .foregroundStyle(hovering ? Theme.text : Theme.textFaint)
@@ -567,7 +567,7 @@ struct AddTrackButton: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.12), value: hovering)
-        .help("Add \(label) Track")
+        .help(EditroomLocalization.text(label == "Video" ? "Add Video Track" : "Add Audio Track"))
     }
 }
 
@@ -672,7 +672,7 @@ struct TrackHeader: View {
         .background(Theme.panel)
         .overlay(Hairline(), alignment: .bottom)
         .contextMenu {
-            Button(name.isEmpty ? "Name Track…" : "Rename Track…") { rename() }
+            Button(EditroomLocalization.text(name.isEmpty ? "Name Track…" : "Rename Track…")) { rename() }
             if !name.isEmpty { Button("Clear Name") { update { $0.name = nil } } }
             Divider()
             if track.kind == .audio {
@@ -687,7 +687,7 @@ struct TrackHeader: View {
                     }
                     Divider()
                     ForEach([-6.0, -12, -18, -24], id: \.self) { db in
-                        Toggle("Down \(Int(-db)) dB", isOn: Binding(get: { abs(track.duckDB - db) < 0.01 },
+                        Toggle(EditroomLocalization.format("Down %lld dB", Int(-db)), isOn: Binding(get: { abs(track.duckDB - db) < 0.01 },
                                                                     set: { _ in model.duck(track.id, under: track.duckUnder, amount: db) }))
                     }
                 }
@@ -722,7 +722,7 @@ struct MiniKey: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.12), value: hovering)
-        .help(help)
+        .help(EditroomLocalization.text(help))
     }
 }
 
@@ -748,7 +748,7 @@ struct LetterToggle: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.12), value: hovering)
-        .help(help)
+        .help(EditroomLocalization.text(help))
     }
 }
 

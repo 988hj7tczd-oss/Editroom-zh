@@ -44,16 +44,16 @@ struct MagicPopover: View {
     @ViewBuilder private var content: some View {
         if let kind = ai.tab.kind {
             if !ai.installed(kind) {
-                Centered(logo: AppLogo(kind: kind, size: 32), chip: AnyView(AIChip(ai: ai, addModel: addModel)), note: "Uses your \(kind == .gemini ? "Google" : kind.name) plan", title: "Get the \(kind.app.title) app",
+                Centered(logo: AppLogo(kind: kind, size: 32), chip: AnyView(AIChip(ai: ai, addModel: addModel)), note: EditroomLocalization.format("Uses your %@ plan", kind == .gemini ? "Google" : kind.name), title: EditroomLocalization.format("Get the %@ app", kind.app.title),
                          text: kind == .claude ? "Claude edits for you through the Claude app on this Mac. Install it, then come back to connect."
                              : kind == .gemini ? "Gemini edits for you through Google's Antigravity app on this Mac. Install it, then come back to connect."
                              : "ChatGPT edits for you through the ChatGPT app on this Mac. Install it, then come back to connect.") {
-                    PillButton(title: "Download \(kind.app.title)", prominent: true) {
+                    PillButton(title: EditroomLocalization.format("Download %@", kind.app.title), prominent: true) {
                         if let url = (kind == .claude ? AgentApp.claude : kind.app).download { NSWorkspace.shared.open(url) }
                     }
                 }
             } else if kind == .claude, connections.states[.claude] == .waiting {
-                Centered(logo: AppLogo(kind: kind, size: 32), chip: AnyView(AIChip(ai: ai, addModel: addModel)), note: "Uses your \(kind == .gemini ? "Google" : kind.name) plan", title: "Finish in the Claude app",
+                Centered(logo: AppLogo(kind: kind, size: 32), chip: AnyView(AIChip(ai: ai, addModel: addModel)), note: EditroomLocalization.format("Uses your %@ plan", kind == .gemini ? "Google" : kind.name), title: "Finish in the Claude app",
                          text: "Claude is asking whether to add Editroom. Click Install there and this updates by itself.") {
                     HStack(spacing: 8) {
                         PillButton(title: "Cancel", prominent: false) { connections.cancelWaiting() }
@@ -61,7 +61,7 @@ struct MagicPopover: View {
                     }
                 }
             } else if !ai.connected(kind) {
-                Centered(logo: AppLogo(kind: kind, size: 32), chip: AnyView(AIChip(ai: ai, addModel: addModel)), note: "Uses your \(kind == .gemini ? "Google" : kind.name) plan", title: "Connect \(kind.name)",
+                Centered(logo: AppLogo(kind: kind, size: 32), chip: AnyView(AIChip(ai: ai, addModel: addModel)), note: EditroomLocalization.format("Uses your %@ plan", kind == .gemini ? "Google" : kind.name), title: EditroomLocalization.format("Connect %@", kind.name),
                          text: kind == .claude ? "Let Claude edit for you, with your Claude plan. Nothing is shared until you ask it to make an edit."
                              : kind == .gemini ? "Let Gemini edit for you, with your Google plan. It works through Antigravity on this Mac."
                              : "Let ChatGPT edit for you, with your ChatGPT plan. Nothing is shared until you ask it to make an edit.") {
@@ -72,7 +72,7 @@ struct MagicPopover: View {
                 }
             } else if !ai.runnable(kind), kind == .gemini {
                 // Connected, but Magic runs Antigravity's CLI, which is a separate install from Google.
-                Centered(logo: AppLogo(kind: kind, size: 32), chip: AnyView(AIChip(ai: ai, addModel: addModel)), note: "Uses your \(kind == .gemini ? "Google" : kind.name) plan", title: "Get the Antigravity CLI",
+                Centered(logo: AppLogo(kind: kind, size: 32), chip: AnyView(AIChip(ai: ai, addModel: addModel)), note: EditroomLocalization.format("Uses your %@ plan", kind == .gemini ? "Google" : kind.name), title: "Get the Antigravity CLI",
                          text: "Magic runs Gemini with Antigravity's command-line agent and your Antigravity sign-in. Install it once, then come back.") {
                     PillButton(title: "Get the Antigravity CLI", prominent: true) {
                         if let url = URL(string: "https://antigravity.google/product/antigravity-cli") { NSWorkspace.shared.open(url) }
@@ -81,7 +81,7 @@ struct MagicPopover: View {
             } else if !ai.runnable(kind) {
                 // Connected for use from the Claude app, but Magic runs Claude Code, which the Claude
                 // app installs the first time its Code tab is opened.
-                Centered(logo: AppLogo(kind: kind, size: 32), chip: AnyView(AIChip(ai: ai, addModel: addModel)), note: "Uses your \(kind == .gemini ? "Google" : kind.name) plan", title: "Open Claude Code once",
+                Centered(logo: AppLogo(kind: kind, size: 32), chip: AnyView(AIChip(ai: ai, addModel: addModel)), note: EditroomLocalization.format("Uses your %@ plan", kind == .gemini ? "Google" : kind.name), title: "Open Claude Code once",
                          text: "Magic uses Claude Code, which comes with the Claude app. Open the Claude app's Code tab once, then come back.") {
                     PillButton(title: "Open Claude", prominent: true) {
                         if let url = AgentConnect.appURL(AgentConnect.claudeBundleID) {
@@ -96,7 +96,7 @@ struct MagicPopover: View {
             // Laid out like the AI tabs, with ideas Local can do.
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Text(hasEdit ? "What should change?" : "What should it make?")
+                    Text(EditroomLocalization.text(hasEdit ? "What should change?" : "What should it make?"))
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(Theme.text)
                     Spacer()
@@ -114,8 +114,8 @@ struct MagicPopover: View {
                     // Apple's on-device model reads the request into settings Local follows.
                     PromptBox(model: model, text: $ai.prompt,
                               placeholder: hasEdit
-                                ? "Describe what to change (length, pace, look, music, vertical), or leave this empty to improve the edit."
-                                : "Describe the video you want (length, pace, look, music, vertical), or leave this empty for the best cut.",
+                                ? EditroomLocalization.text("Describe what to change (length, pace, look, music, vertical), or leave this empty to improve the edit.")
+                                : EditroomLocalization.text("Describe the video you want (length, pace, look, music, vertical), or leave this empty for the best cut."),
                               submit: goLocal)
                         .padding(.bottom, 11)
                 } else if let why = LocalBrain.unavailableReason {
@@ -235,11 +235,11 @@ private struct Centered<Buttons: View>: View {
         VStack(spacing: 0) {
             VStack(spacing: 0) {
                 logo.padding(.bottom, 7)
-                Text(title)
+                Text(EditroomLocalization.text(title))
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Theme.text)
                     .padding(.bottom, 3)
-                Text(text)
+                Text(EditroomLocalization.text(text))
                     .font(.system(size: 11.5))
                     .foregroundStyle(Theme.textDim)
                     .multilineTextAlignment(.center)
@@ -305,14 +305,14 @@ private struct PromptForm: View {
 
     private var placeholder: String {
         hasEdit
-            ? "Describe what to change, or leave this empty and \(kind.name) will make the best video it can from your Media."
-            : "Describe the video you want, or leave this empty and \(kind.name) will make the best video it can from the clips and music in your Media."
+            ? EditroomLocalization.format("Describe what to change, or leave this empty and %@ will make the best video it can from your Media.", kind.name)
+            : EditroomLocalization.format("Describe the video you want, or leave this empty and %@ will make the best video it can from the clips and music in your Media.", kind.name)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text(hasEdit ? "What should change?" : "What should it make?")
+                Text(EditroomLocalization.text(hasEdit ? "What should change?" : "What should it make?"))
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Theme.text)
                 Spacer()
@@ -333,7 +333,7 @@ private struct PromptForm: View {
                         AIChip(ai: ai)
                         EffortChip(ai: ai, kind: kind)
                     }
-                    PlanNote(text: "Uses your \(kind.name) plan")
+                    PlanNote(text: EditroomLocalization.format("Uses your %@ plan", kind.name))
                 }
                 Spacer()
                 PillButton(title: "Make it", prominent: true, action: go)
@@ -396,7 +396,7 @@ private struct IdeasMenu: View {
             if i > 0 { menu.addItem(.separator()) }
             menu.addItem(NSMenuItem.sectionHeader(title: title))
             for idea in ideas {
-                let item = ActionItem(idea.name) { use(idea.prompt) }
+                let item = ActionItem(EditroomLocalization.text(idea.name)) { use(idea.prompt) }
                 item.image = NSImage(systemSymbolName: idea.symbol, accessibilityDescription: nil)
                 menu.addItem(item)
             }
@@ -431,7 +431,7 @@ private struct HistoryMenu: View {
     private func open() {
         let menu = NSMenu()
         menu.autoenablesItems = false
-        menu.addItem(NSMenuItem.sectionHeader(title: "History"))
+        menu.addItem(NSMenuItem.sectionHeader(title: EditroomLocalization.text("History")))
         let entries = model.magicHistory
         if entries.isEmpty {
             menu.addItem(ActionItem("Prompts you send show up here.", enabled: false) {})
@@ -524,7 +524,7 @@ private struct MenuIcon: View {
 private struct PlanNote: View {
     let text: String
     var body: some View {
-        Text(text)
+        Text(EditroomLocalization.text(text))
             .font(.system(size: 10.5))
             .foregroundStyle(Theme.textFaint)
             .padding(.leading, 4)
@@ -979,7 +979,7 @@ private struct AIChip: View {
                 row = ActionItem("Local") { ai.tab = .local }
                 let apple = NSImage(systemSymbolName: "apple.logo", accessibilityDescription: nil)?
                     .withSymbolConfiguration(.init(pointSize: 13, weight: .semibold).applying(.init(paletteColors: [.labelColor])))
-                row.attributedTitle = Self.titled("Local", apple)
+                row.attributedTitle = Self.titled(EditroomLocalization.text("Local"), apple)
             }
             row.state = ai.tab == tab ? .on : .off
             menu.addItem(row)
@@ -1008,7 +1008,7 @@ private struct AIChip: View {
     }
 
     private var title: String {
-        guard let kind = ai.tab.kind else { return "Local" }
+        guard let kind = ai.tab.kind else { return EditroomLocalization.text("Local") }
         return ai.available.contains(kind) ? ai.modelName(for: kind) : kind.name
     }
 }
@@ -1024,20 +1024,20 @@ private struct EffortChip: View {
                 get: { ai.effort(for: kind) },
                 set: { ai.setModel(ai.model(for: kind), effort: $0, for: kind) })) {
                 ForEach(efforts, id: \.self) { e in
-                    Text(MagicAgent.effortName(e)).tag(e)
+                    Text(EditroomLocalization.text(MagicAgent.effortName(e))).tag(e)
                 }
             }
             .pickerStyle(.inline)
             // No "Effort" heading: the chip says what it is.
             .labelsHidden()
         } label: {
-            ChipLabel(symbol: "gauge.with.dots.needle.33percent", title: MagicAgent.effortName(ai.effort(for: kind)))
+            ChipLabel(symbol: "gauge.with.dots.needle.33percent", title: EditroomLocalization.text(MagicAgent.effortName(ai.effort(for: kind))))
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
-        .help("How hard \(kind.name) thinks: higher is slower and uses more of your plan")
+        .help(EditroomLocalization.format("How hard %@ thinks: higher is slower and uses more of your plan", kind.name))
     }
 }
 
@@ -1133,7 +1133,7 @@ enum LocalMagic {
             let started = Date()
             return MagicShow.start(model: model, fromMouse: false) { said, changed in
                 if CommandLine.arguments.contains("--magic-local") { logTitles(model) }
-                note(said, changed: changed, detail: ["On this Mac", "\(Int(Date().timeIntervalSince(started).rounded()))s"])
+                note(said, changed: changed, detail: [EditroomLocalization.text("On this Mac"), "\(Int(Date().timeIntervalSince(started).rounded()))s"])
             }
         }
         let state = MagicState.shared
@@ -1311,7 +1311,7 @@ enum LocalMagic {
                 state.status = nil
                 MagicThinking.current?.end()
                 let a = EditroomAlert()
-                a.messageText = "Local couldn't read that"
+                a.messageText = EditroomLocalization.text("Local couldn't read that")
                 a.informativeText = (error as? LocalBrain.Failure)?.message ?? error.localizedDescription
                 a.runModal()
                 return
@@ -1328,7 +1328,7 @@ enum LocalMagic {
                 }
                 guard let plan = pointedEdit.plan, !plan.tasks.isEmpty else {
                     MagicThinking.current?.end()
-                    MagicAgent.shared.note = MagicAgent.Note(agent: nil, text: pointedEdit.said, changed: false, detail: "On this Mac")
+                    MagicAgent.shared.note = MagicAgent.Note(agent: nil, text: pointedEdit.said, changed: false, detail: EditroomLocalization.text("On this Mac"))
                     return
                 }
                 let started = Date()
@@ -1346,11 +1346,11 @@ enum LocalMagic {
                     if CommandLine.arguments.contains("--magic-local") {
                         FileHandle.standardError.write("MAGIC LOCAL said: \(pointedEdit.said)\n".data(using: .utf8)!)
                     }
-                    note(pointedEdit.said, changed: true, detail: ["On this Mac", "\(Int(Date().timeIntervalSince(started).rounded()))s"])
+                    note(pointedEdit.said, changed: true, detail: [EditroomLocalization.text("On this Mac"), "\(Int(Date().timeIntervalSince(started).rounded()))s"])
                 }
                 if !played {
                     model.mutate { q in for task in plan.tasks { task.edit.apply(&q, 1) } }
-                    note(pointedEdit.said, changed: true, detail: ["On this Mac"])
+                    note(pointedEdit.said, changed: true, detail: [EditroomLocalization.text("On this Mac")])
                 }
                 return
             }
@@ -1366,7 +1366,7 @@ enum LocalMagic {
                     Local can't do \(what). It can change the length, the pace, the look, the music, the frame shape \
                     (vertical, square), and which files to use or take out, by name. For anything that needs \
                     understanding what's in your shots, use Claude or ChatGPT.
-                    """, changed: false, detail: "On this Mac")
+                    """, changed: false, detail: EditroomLocalization.text("On this Mac"))
                 if CommandLine.arguments.contains("--magic-local") {
                     FileHandle.standardError.write("MAGIC LOCAL said: (nothing done) \(what)\n".data(using: .utf8)!)
                 }
@@ -1388,7 +1388,7 @@ enum LocalMagic {
                         logTitles(model)
                         FileHandle.standardError.write("MAGIC LOCAL captions \(model.captionBlocks.count)\n".data(using: .utf8)!)
                     }
-                    note(said, changed: changed, detail: ["On this Mac", "\(Int(Date().timeIntervalSince(started).rounded()))s"])
+                    note(said, changed: changed, detail: [EditroomLocalization.text("On this Mac"), "\(Int(Date().timeIntervalSince(started).rounded()))s"])
                 }
             }
         }
@@ -1399,7 +1399,7 @@ enum LocalMagic {
     private static func perform(_ outcome: LocalPointed.Outcome, model: EditorModel, run: Int) async {
         guard let plan = outcome.plan, !plan.tasks.isEmpty else {
             MagicThinking.current?.end()
-            MagicAgent.shared.note = MagicAgent.Note(agent: nil, text: outcome.said, changed: false, detail: "On this Mac")
+            MagicAgent.shared.note = MagicAgent.Note(agent: nil, text: outcome.said, changed: false, detail: EditroomLocalization.text("On this Mac"))
             return
         }
         let started = Date()
@@ -1418,11 +1418,11 @@ enum LocalMagic {
                 FileHandle.standardError.write("MAGIC LOCAL said: \(outcome.said)\n".data(using: .utf8)!)
                 logTitles(model)
             }
-            note(outcome.said, changed: true, detail: ["On this Mac", "\(Int(Date().timeIntervalSince(started).rounded()))s"])
+            note(outcome.said, changed: true, detail: [EditroomLocalization.text("On this Mac"), "\(Int(Date().timeIntervalSince(started).rounded()))s"])
         }
         if !played {
             model.mutate { q in for task in plan.tasks { task.edit.apply(&q, 1) } }
-            note(outcome.said, changed: true, detail: ["On this Mac"])
+            note(outcome.said, changed: true, detail: [EditroomLocalization.text("On this Mac")])
         }
     }
 

@@ -1,0 +1,1192 @@
+--- /dev/null
++++ b/Editroom/App/CommandLineState.swift
+@@ -0,0 +1,4 @@
++import SwiftUI
++
++// CLT SDK 27.2 includes the State property wrapper but not the macro plugin.
++typealias EditroomLegacyState<Value> = SwiftUI.State<Value>
+--- a/Editroom/App/EditroomApp.swift
++++ b/Editroom/App/EditroomApp.swift
+@@ -206,8 +206,13 @@
+ 
+     init() {
+         // `--mcp`: a go-between for an AI agent, with no window. Never returns.
++        if CommandLine.arguments.contains("--l10n-smoke") {
++            let keys = ["MEDIA", "Split", "No speech found", "Sign in to Antigravity", "Vertical 9:16", "The timeline is empty.", "Editroom English fallback check", "Uses ", "Back One Frame", "One file couldn't be brought in."]
++            for key in keys { print("L10N " + key + "=" + EditroomLocalization.text(key)) }
++            print("L10N FORMAT=" + EditroomLocalization.format("Delete %lld items?", 3))
++            exit(0)
++        }
+         MCPBridge.runIfRequested()
+-        Self.carryOverFromCutAndPlay()
+         SelfTest.runIfRequested()
+         FormatCheck.runIfRequested()
+     }
+--- a/Editroom/App/Updates.swift
++++ b/Editroom/App/Updates.swift
+@@ -1,43 +1,17 @@
+ import Combine
+-import Sparkle
++import Foundation
+ 
+-/// Software updates through Sparkle, the same as Compositor's: the feed is appcast.xml on main (SUFeedURL in
+-/// Info.plist), each update is signed with the key whose public half is SUPublicEDKey, and an update found is
+-/// offered in UpdateDriver's alert with what's new listed under it. scripts/release.sh and publish.sh make them.
++// This locally built variant has no update feed and never contacts Sparkle.
+ @MainActor
+ final class Updates: ObservableObject {
+     static let shared = Updates()
+-
+-    /// False while a check is already running.
+-    @Published private(set) var canCheck = false
+-    private let driver = UpdateDriver()
+-    private let delegate = UpdaterDelegate()
+-    private var updater: SPUUpdater?
+-
+-    /// Test and helper launches (`--open`, `--magic-local`, …) never check: an update alert would stop them.
+-    private var active: Bool { !CommandLine.arguments.dropFirst().contains { $0.hasPrefix("--") } }
+-
+-    /// Started a moment after launch, so a first-run prompt never holds up the editor window.
+-    func start() {
+-        guard active, updater == nil else { return }
+-        let u = SPUUpdater(hostBundle: .main, applicationBundle: .main, userDriver: driver, delegate: delegate)
+-        driver.updater = u
+-        do { try u.start() } catch { NSLog("Sparkle didn't start: \(error)"); return }
+-        updater = u
+-        u.publisher(for: \.canCheckForUpdates).receive(on: RunLoop.main).assign(to: &$canCheck)
+-        #if DEBUG
+-        // Trying an update against a local feed: check straight away.
+-        if UserDefaults.standard.string(forKey: "UpdateFeedURL") != nil { u.checkForUpdates() }
+-        #endif
++    let canCheck = false
++    func start() {}
++    func check() {}
++    var automatic: Bool {
++        get { false }
++        set {}
+     }
+-
+-    func check() { updater?.checkForUpdates() }
+-
+-    var automatic: Bool {
+-        get { updater?.automaticallyChecksForUpdates ?? false }
+-        set { objectWillChange.send(); updater?.automaticallyChecksForUpdates = newValue }
+-    }
+-
+-    var lastCheck: Date? { updater?.lastUpdateCheckDate }
+-    var running: Bool { updater != nil }
++    var lastCheck: Date? { nil }
++    var running: Bool { false }
+ }
+--- a/Editroom/Engine/AudioEnhancer.swift
++++ b/Editroom/Engine/AudioEnhancer.swift
+@@ -21,7 +21,7 @@
+ 
+     static var folder: URL {
+         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+-            .appendingPathComponent("Editroom/Enhanced", isDirectory: true)
++            .appendingPathComponent("Editroom-zh/Enhanced", isDirectory: true)
+         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+         return dir
+     }
+--- a/Editroom/Engine/MediaStore.swift
++++ b/Editroom/Engine/MediaStore.swift
+@@ -674,7 +674,7 @@
+ enum WaveformReader {
+     static var folder: URL {
+         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+-            .appendingPathComponent("Editroom/Waveforms", isDirectory: true)
++            .appendingPathComponent("Editroom-zh/Waveforms", isDirectory: true)
+         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+         return dir
+     }
+@@ -811,7 +811,7 @@
+ 
+     static var cacheDir: URL {
+         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+-            .appendingPathComponent("Editroom/Converted", isDirectory: true)
++            .appendingPathComponent("Editroom-zh/Converted", isDirectory: true)
+         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+         return dir
+     }
+--- a/Editroom/Engine/Reverser.swift
++++ b/Editroom/Engine/Reverser.swift
+@@ -10,7 +10,7 @@
+ enum Reverser {
+     static var folder: URL {
+         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+-            .appendingPathComponent("Editroom/Reversed", isDirectory: true)
++            .appendingPathComponent("Editroom-zh/Reversed", isDirectory: true)
+         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+         return dir
+     }
+--- a/Editroom/Engine/SceneTags.swift
++++ b/Editroom/Engine/SceneTags.swift
+@@ -266,7 +266,7 @@
+ 
+     nonisolated static var folder: URL {
+         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+-            .appendingPathComponent("Editroom/Scenes", isDirectory: true)
++            .appendingPathComponent("Editroom-zh/Scenes", isDirectory: true)
+         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+         return dir
+     }
+--- a/Editroom/Engine/ScrubCache.swift
++++ b/Editroom/Engine/ScrubCache.swift
+@@ -88,7 +88,7 @@
+ 
+     nonisolated private static var folder: URL {
+         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+-            .appendingPathComponent("Editroom/Scrub", isDirectory: true)
++            .appendingPathComponent("Editroom-zh/Scrub", isDirectory: true)
+         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+         return dir
+     }
+--- a/Editroom/Engine/ScrubStrips.swift
++++ b/Editroom/Engine/ScrubStrips.swift
+@@ -82,7 +82,7 @@
+ 
+     nonisolated static var folder: URL {
+         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+-            .appendingPathComponent("Editroom/Scrub", isDirectory: true)
++            .appendingPathComponent("Editroom-zh/Scrub", isDirectory: true)
+         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+         return dir
+     }
+--- a/Editroom/Engine/Transcripts.swift
++++ b/Editroom/Engine/Transcripts.swift
+@@ -278,7 +278,7 @@
+ 
+     nonisolated static var folder: URL {
+         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+-            .appendingPathComponent("Editroom/Transcripts", isDirectory: true)
++            .appendingPathComponent("Editroom-zh/Transcripts", isDirectory: true)
+         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+         return dir
+     }
+--- a/Editroom/MCP/AgentConnect.swift
++++ b/Editroom/MCP/AgentConnect.swift
+@@ -194,7 +194,7 @@
+     // MARK: The program each app starts
+ 
+     private var supportFolder: URL {
+-        home.appendingPathComponent("Library/Application Support/Editroom/Agents", isDirectory: true)
++        home.appendingPathComponent("Library/Application Support/Editroom-zh/Agents", isDirectory: true)
+     }
+ 
+     /// A small script that starts Editroom's connection program, finding Editroom even if it has moved.
+--- a/Editroom/MCP/MediaDownload.swift
++++ b/Editroom/MCP/MediaDownload.swift
+@@ -15,7 +15,7 @@
+             return project.deletingLastPathComponent().appendingPathComponent("Downloaded Music", isDirectory: true)
+         }
+         return FileManager.default.homeDirectoryForCurrentUser
+-            .appendingPathComponent("Library/Application Support/Editroom/Downloaded Music", isDirectory: true)
++            .appendingPathComponent("Library/Application Support/Editroom-zh/Downloaded Music", isDirectory: true)
+     }
+ 
+     /// Downloads `url` into `folder`, checks it's playable audio, and notes its source and licence.
+--- a/Editroom/Magic/LocalBrain.swift
++++ b/Editroom/Magic/LocalBrain.swift
+@@ -419,23 +419,47 @@
+ 
+ #if canImport(FoundationModels)
+ @available(macOS 26, *)
+-@Generable(description: "Settings for editing a video, from the person's request")
+-struct RecipeOut {
+-    @Guide(description: "How long the video should be, in seconds; 0 if they didn't say", .range(0...900))
++struct RecipeOut: Generable {
+     var seconds: Int
+-    @Guide(description: "Pacing: calm (longer, slower shots), fast (short, punchy shots), or unchanged", .anyOf(["unchanged", "calm", "fast"]))
+     var pace: String
+-    @Guide(description: "One color look for every shot, none to take looks off, or unchanged",
+-           .anyOf(["unchanged", "none", "Warm film", "Golden hour", "Film print", "Teal and orange", "Pastel", "Bleach bypass", "Mono", "Cool night", "Faded"]))
+     var look: String
+-    @Guide(description: "Music: off to remove it, add to put a song from their library under it, or unchanged", .anyOf(["unchanged", "off", "add"]))
+     var music: String
+-    @Guide(description: "Frame shape: vertical (for phones, Reels, TikTok, Shorts), horizontal, square, or unchanged",
+-           .anyOf(["unchanged", "vertical", "horizontal", "square"]))
+     var frame: String
+-    @Guide(description: "What they asked for that these settings can't do, in a few plain words; empty if nothing")
+     var cannotDo: String
+-    @Guide(description: "If they name media files: only (use just those), remove (take those out), or unchanged", .anyOf(["unchanged", "only", "remove"]))
+     var mediaAction: String
++
++    static var generationSchema: GenerationSchema {
++        GenerationSchema(type: Self.self, description: "Settings for editing a video, from the person's request", properties: [
++            .init(name: "seconds", description: "How long the video should be, in seconds; 0 if they didn't say", type: Int.self, guides: [.range(0...900)]),
++            .init(name: "pace", description: "Pacing: calm (longer, slower shots), fast (short, punchy shots), or unchanged", type: String.self, guides: [.anyOf(["unchanged", "calm", "fast"])]),
++            .init(name: "look", description: "One color look for every shot, none to take looks off, or unchanged", type: String.self, guides: [.anyOf(["unchanged", "none", "Warm film", "Golden hour", "Film print", "Teal and orange", "Pastel", "Bleach bypass", "Mono", "Cool night", "Faded"])]),
++            .init(name: "music", description: "Music: off to remove it, add to put a song from their library under it, or unchanged", type: String.self, guides: [.anyOf(["unchanged", "off", "add"])]),
++            .init(name: "frame", description: "Frame shape: vertical (for phones, Reels, TikTok, Shorts), horizontal, square, or unchanged", type: String.self, guides: [.anyOf(["unchanged", "vertical", "horizontal", "square"])]),
++            .init(name: "cannotDo", description: "What they asked for that these settings can't do, in a few plain words; empty if nothing", type: String.self),
++            .init(name: "mediaAction", description: "If they name media files: only (use just those), remove (take those out), or unchanged", type: String.self, guides: [.anyOf(["unchanged", "only", "remove"])]),
++        ])
++    }
++
++    init(_ content: GeneratedContent) throws {
++        seconds = try content.value(Int.self, forProperty: "seconds")
++        pace = try content.value(String.self, forProperty: "pace")
++        look = try content.value(String.self, forProperty: "look")
++        music = try content.value(String.self, forProperty: "music")
++        frame = try content.value(String.self, forProperty: "frame")
++        cannotDo = try content.value(String.self, forProperty: "cannotDo")
++        mediaAction = try content.value(String.self, forProperty: "mediaAction")
++    }
++
++    var generatedContent: GeneratedContent {
++        GeneratedContent(properties: [
++            "seconds": seconds,
++            "pace": pace,
++            "look": look,
++            "music": music,
++            "frame": frame,
++            "cannotDo": cannotDo,
++            "mediaAction": mediaAction,
++        ])
++    }
+ }
+ #endif
+--- a/Editroom/Magic/MagicAgent.swift
++++ b/Editroom/Magic/MagicAgent.swift
+@@ -578,7 +578,7 @@
+     private func launch(_ kind: Kind, _ cli: URL, url: String, brief: String) {
+         let fm = FileManager.default
+         // An empty folder of its own, so the AI reads no project's settings or notes.
+-        let folder = fm.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/Editroom/Magic", isDirectory: true)
++        let folder = fm.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/Editroom-zh/Magic", isDirectory: true)
+         try? fm.createDirectory(at: folder, withIntermediateDirectories: true)
+ 
+         let p = Process()
+--- a/Editroom/Magic/MediaAnalyzer.swift
++++ b/Editroom/Magic/MediaAnalyzer.swift
+@@ -46,7 +46,7 @@
+ 
+     static var folder: URL {
+         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+-            .appendingPathComponent("Editroom/Analysis", isDirectory: true)
++            .appendingPathComponent("Editroom-zh/Analysis", isDirectory: true)
+         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+         return dir
+     }
+--- a/Editroom/Magic/MediaNotes.swift
++++ b/Editroom/Magic/MediaNotes.swift
+@@ -15,7 +15,7 @@
+ 
+     static var folder: URL {
+         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+-            .appendingPathComponent("Editroom/Notes", isDirectory: true)
++            .appendingPathComponent("Editroom-zh/Notes", isDirectory: true)
+         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+         return dir
+     }
+--- a/Editroom/Model/EditorModel.swift
++++ b/Editroom/Model/EditorModel.swift
+@@ -686,7 +686,7 @@
+     /// Unsaved work on an untitled project is kept here, and reopened on the next launch (one for each tab).
+     var recoveryURL: URL {
+         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+-            .appendingPathComponent("Editroom/Recovery", isDirectory: true)
++            .appendingPathComponent("Editroom-zh/Recovery", isDirectory: true)
+         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+         // Test launches (`--open`, `--selftest`) keep theirs apart, so they never touch a real tab's.
+         let args = CommandLine.arguments
+--- a/Editroom/Model/PromisedMedia.swift
++++ b/Editroom/Model/PromisedMedia.swift
+@@ -12,7 +12,7 @@
+     static var heldMediaFolder: URL {
+         if let t = heldMediaFolderForTests { return t }
+         return FileManager.default.homeDirectoryForCurrentUser
+-            .appendingPathComponent("Library/Application Support/Editroom/From Photos", isDirectory: true)
++            .appendingPathComponent("Library/Application Support/Editroom-zh/From Photos", isDirectory: true)
+     }
+ 
+     /// Where promised files go now: beside the project once it's saved.
+--- a/Editroom/UI/ContentView.swift
++++ b/Editroom/UI/ContentView.swift
+@@ -4,7 +4,7 @@
+ struct ContentView: View {
+     @ObservedObject var model: EditorModel
+     @ObservedObject private var layout = PanelLayout.shared
+-    @State private var dropTargeted = false
++    @EditroomLegacyState private var dropTargeted = false
+     /// While Magic works the editor is locked: nothing under the mouse reacts (hover, scrubbing).
+     @ObservedObject private var magic = MagicState.shared
+     private var locked: Bool { magic.stage != nil }
+@@ -97,7 +97,7 @@
+     @ObservedObject var workspace: Workspace
+     @ObservedObject private var themes = ThemeStore.shared
+     @AppStorage("magicEnabled") private var magicEnabled = true
+-    @State private var width: CGFloat = 1480
++    @EditroomLegacyState private var width: CGFloat = 1480
+ 
+     var body: some View {
+         let model = workspace.active
+@@ -278,7 +278,7 @@
+     @ObservedObject var state = MagicState.shared
+     @ObservedObject var ai = MagicAgent.shared
+     @ObservedObject var connections = AgentConnect.shared
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     private var hasMedia: Bool { model.project.assets.contains { $0.kind != .audio } || !model.project.clips.isEmpty }
+     /// What Magic is doing, shown beside the button ("Looking at kareoke", "Analyzing 3 of 5", "Editing");
+--- a/Editroom/UI/ExportProgress.swift
++++ b/Editroom/UI/ExportProgress.swift
+@@ -4,8 +4,8 @@
+ /// Click it for the list, to cancel one or show a finished file.
+ struct ExportProgressPill: View {
+     @ObservedObject var queue: ExportQueue
+-    @State private var open = false
+-    @State private var hovering = false
++    @EditroomLegacyState private var open = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         if !queue.items.isEmpty {
+--- a/Editroom/UI/ExportSheet.swift
++++ b/Editroom/UI/ExportSheet.swift
+@@ -16,10 +16,10 @@
+ 
+ struct ExportSheet: View {
+     @ObservedObject var model: EditorModel
+-    @State private var failure: String?
+-    @State private var settings = ExportSettings()
+-    @State private var name = ""
+-    @State private var folder = URL(fileURLWithPath: NSHomeDirectory())
++    @EditroomLegacyState private var failure: String?
++    @EditroomLegacyState private var settings = ExportSettings()
++    @EditroomLegacyState private var name = ""
++    @EditroomLegacyState private var folder = URL(fileURLWithPath: NSHomeDirectory())
+     @StateObject private var player = PreviewPlayer()
+     @FocusState private var nameFocused: Bool
+     @AppStorage(FCPXMLExporter.enabledKey) private var fcpxmlEnabled = false
+@@ -442,7 +442,7 @@
+     let folder: URL
+     let height: CGFloat
+     let action: () -> Void
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         Button(action: action) {
+@@ -577,8 +577,8 @@
+     /// The output size when it crops the picture; nil shows the whole frame.
+     let crop: CGSize?
+     @Binding var reframe: CGPoint
+-    @State private var hovering = false
+-    @State private var dragStart: CGPoint?
++    @EditroomLegacyState private var hovering = false
++    @EditroomLegacyState private var dragStart: CGPoint?
+ 
+     var body: some View {
+         ZStack {
+@@ -671,8 +671,8 @@
+ private struct ScrubBar: View {
+     let progress: Double
+     let onSeek: (Double) -> Void
+-    @State private var hovering = false
+-    @State private var dragging = false
++    @EditroomLegacyState private var hovering = false
++    @EditroomLegacyState private var dragging = false
+ 
+     var body: some View {
+         GeometryReader { g in
+@@ -707,7 +707,7 @@
+     var large = false
+     var shortcut: KeyboardShortcut?
+     let action: () -> Void
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+     @Environment(\.isEnabled) private var enabled
+ 
+     var body: some View {
+@@ -751,7 +751,7 @@
+     var symbol: String?
+     var height: CGFloat = 30
+     @ViewBuilder let content: () -> Content
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         Menu {
+@@ -782,7 +782,7 @@
+ /// Orange on/off switch with a white knob.
+ private struct AccentSwitch: View {
+     @Binding var isOn: Bool
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         ZStack(alignment: isOn ? .trailing : .leading) {
+--- a/Editroom/UI/InspectorView.swift
++++ b/Editroom/UI/InspectorView.swift
+@@ -8,16 +8,16 @@
+     @ObservedObject var model: EditorModel
+     /// For saying when the speech language can't be heard (the captions section).
+     @ObservedObject private var transcripts = Transcripts.shared
+-    @State private var speedOrigin: [Clip]?
++    @EditroomLegacyState private var speedOrigin: [Clip]?
+     /// Which colours Hue/Saturation's sliders change (Master: all of them).
+-    @State private var hueRange = HueSaturation.Range.master
++    @EditroomLegacyState private var hueRange = HueSaturation.Range.master
+     /// A section just added from the + (by its title): the Inspector scrolls to it, so it's never added out of view.
+-    @State private var reveal: String?
+-    @State private var rampOrigin: [Clip]?
++    @EditroomLegacyState private var reveal: String?
++    @EditroomLegacyState private var rampOrigin: [Clip]?
+     /// Where the playhead was before a ramp dot's drag moved it to the dot; put back when the drag ends.
+-    @State private var rampPlayhead: Double?
++    @EditroomLegacyState private var rampPlayhead: Double?
+     /// While a zoom dot is dragged: where the playhead was, to go back to after.
+-    @State private var zoomPlayhead: Double?
++    @EditroomLegacyState private var zoomPlayhead: Double?
+ 
+     private var selected: [Clip] {
+         model.project.clips.filter { model.selection.contains($0.id) }
+@@ -1625,11 +1625,11 @@
+     let status: AnyView?
+     @ViewBuilder let content: Content
+     // Plain state (saved to defaults by hand) so opening and closing can animate.
+-    @State private var collapsed: Bool
++    @EditroomLegacyState private var collapsed: Bool
+     private let key: String
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+     /// The pointer is over the section (its header or what's in it): its ⋯ shows.
+-    @State private var inside = false
++    @EditroomLegacyState private var inside = false
+ 
+     init(_ title: String, action: (String, () -> Void)? = nil, menu: SectionMenu? = nil, collapsedByDefault: Bool = false,
+          marked: Bool = false, accessory: AnyView? = nil, status: AnyView? = nil, @ViewBuilder content: () -> Content) {
+@@ -1710,7 +1710,7 @@
+ private struct SectionMenuButton: View {
+     let title: String
+     let menu: SectionMenu
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         Menu {
+@@ -1742,7 +1742,7 @@
+ private struct TextLink: View {
+     let title: String
+     let action: () -> Void
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         Button(action: action) {
+@@ -1763,8 +1763,8 @@
+     let value: Double
+     let onEditing: (Bool) -> Void
+     let onChange: (Double) -> Void
+-    @State private var dragging = false
+-    @State private var hovering = false
++    @EditroomLegacyState private var dragging = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         GeometryReader { geo in
+@@ -1851,8 +1851,8 @@
+     /// The value's type size.
+     var valueSize: CGFloat = 11.5
+ 
+-    @State private var text = ""
+-    @State private var cancelled = false
++    @EditroomLegacyState private var text = ""
++    @EditroomLegacyState private var cancelled = false
+     @FocusState private var focused: Bool
+ 
+     private var normalised: Double {
+@@ -1962,7 +1962,7 @@
+     let rising: Bool
+     let active: Bool
+     let onPick: (FadeCurve) -> Void
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         Button(action: openMenu) {
+@@ -2069,7 +2069,7 @@
+ /// A thin strip over one of Levels' lines that shows the resize cursor while the pointer is on it, as the panel
+ /// dividers do. It has no gesture of its own, so a drag from it reaches the graph's.
+ private struct LineHoverStrip: View {
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         Color.clear
+@@ -2098,9 +2098,9 @@
+     var onEnd: () -> Void = {}
+     @ObservedObject private var store = Histograms.shared
+     /// The line being dragged: 0 black, 1 white, 2 the middle.
+-    @State private var grabbed: Int?
++    @EditroomLegacyState private var grabbed: Int?
+     /// A drag that started away from both lines: it moves neither.
+-    @State private var missed = false
++    @EditroomLegacyState private var missed = false
+ 
+     /// The frame it's of: the clip's file at the playhead (or its middle, with the playhead elsewhere).
+     private var frameKey: (key: String, time: Double) {
+@@ -2222,7 +2222,7 @@
+ /// ⋯ beside the +: the picked clips' properties as a whole.
+ private struct ClipPropertiesMenu: View {
+     @ObservedObject var model: EditorModel
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         Menu {
+@@ -2265,7 +2265,7 @@
+     var equalizer: (() -> Void)? = nil
+     /// Effects copied from another clip, to paste onto this one.
+     var pastes: [(String, () -> Void)] = []
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         let look = grade != nil || hueSaturation != nil || levels != nil || grain != nil
+@@ -2367,7 +2367,7 @@
+         let title: String
+         let on: Bool
+         let action: () -> Void
+-        @State private var hovering = false
++        @EditroomLegacyState private var hovering = false
+ 
+         var body: some View {
+             Button(action: action) {
+@@ -2390,7 +2390,7 @@
+     var symbol: String?
+     var height: CGFloat = 28
+     @ViewBuilder let content: () -> Content
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         Menu {
+@@ -2426,8 +2426,8 @@
+     let mode: BlendMode
+     let preview: (BlendMode?) -> Void
+     let choose: (BlendMode) -> Void
+-    @State private var hovering = false
+-    @State private var anchor = MenuAnchor()
++    @EditroomLegacyState private var hovering = false
++    @EditroomLegacyState private var anchor = MenuAnchor()
+ 
+     var body: some View {
+         Button(action: open) {
+@@ -2516,8 +2516,8 @@
+ private struct FontPicker: View {
+     let selection: String
+     let onPick: (String) -> Void
+-    @State private var open = false
+-    @State private var hovering = false
++    @EditroomLegacyState private var open = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         Button { open = true } label: {
+@@ -2551,7 +2551,7 @@
+ private struct FontList: View {
+     let selection: String
+     let onPick: (String) -> Void
+-    @State private var query = ""
++    @EditroomLegacyState private var query = ""
+     @FocusState private var focused: Bool
+ 
+     private static let families = NSFontManager.shared.availableFontFamilies
+@@ -2602,7 +2602,7 @@
+     let family: String
+     let selected: Bool
+     let action: () -> Void
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         Button(action: action) {
+@@ -2651,8 +2651,8 @@
+     let width: Int
+     let height: Int
+     let apply: (Int, Int) -> Void
+-    @State private var w = ""
+-    @State private var h = ""
++    @EditroomLegacyState private var w = ""
++    @EditroomLegacyState private var h = ""
+     @FocusState private var focus: Int?
+ 
+     var body: some View {
+@@ -2722,10 +2722,10 @@
+     let onChange: (WheelPoint) -> Void
+     let onLevel: (Double) -> Void
+     let onEnd: () -> Void
+-    @State private var hovering = false
+-    @State private var dragging = false
++    @EditroomLegacyState private var hovering = false
++    @EditroomLegacyState private var dragging = false
+     /// The brightness hairline is being dragged: its number stays up, even passing through zero.
+-    @State private var levelDragging = false
++    @EditroomLegacyState private var levelDragging = false
+ 
+     private static let size: CGFloat = 78
+ 
+@@ -2802,7 +2802,7 @@
+     @Binding var dragging: Bool
+     let onChange: (Double) -> Void
+     let onEnd: () -> Void
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     private static let width: CGFloat = 66
+ 
+@@ -2854,7 +2854,7 @@
+     let on: Bool
+     var help: String?
+     let action: () -> Void
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         Button(action: action) {
+@@ -2907,15 +2907,15 @@
+ 
+     private enum Part { case inStart, inEnd, outStart, outEnd, line, startLine, endLine }
+     private enum DragAxis { case horizontal, vertical }
+-    @State private var dragging: Part?
+-    @State private var dragAxis: DragAxis?
+-    @State private var drawn: Shape?
+-    @State private var fromText = ""
+-    @State private var fromCancelled = false
++    @EditroomLegacyState private var dragging: Part?
++    @EditroomLegacyState private var dragAxis: DragAxis?
++    @EditroomLegacyState private var drawn: Shape?
++    @EditroomLegacyState private var fromText = ""
++    @EditroomLegacyState private var fromCancelled = false
+     @FocusState private var fromFocused: Bool
+     /// The shape the graph was in when the drag began, kept until it ends (a dot pulled away mid-drag
+     /// doesn't switch it).
+-    @State private var draggingMode = Mode.rampIn
++    @EditroomLegacyState private var draggingMode = Mode.rampIn
+ 
+     /// In (ease from one speed into another and hold) or In/Out (ease in and back out). There's no Out: easing
+     /// from one speed into another at the end is an In with its dots further along.
+@@ -3285,18 +3285,18 @@
+ 
+     private enum Part { case p1, p2, p3, p4, startLine, line }
+     private enum DragAxis { case horizontal, vertical }
+-    @State private var dragging: Part?
+-    @State private var dragAxis: DragAxis?
+-    @State private var drawn: (zoom: ZoomMove, scale: Double)?
+-    @State private var fromText = ""
+-    @State private var fromCancelled = false
++    @EditroomLegacyState private var dragging: Part?
++    @EditroomLegacyState private var dragAxis: DragAxis?
++    @EditroomLegacyState private var drawn: (zoom: ZoomMove, scale: Double)?
++    @EditroomLegacyState private var fromText = ""
++    @EditroomLegacyState private var fromCancelled = false
+     @FocusState private var fromFocused: Bool
+ 
+     private static let height: CGFloat = 76
+     /// Graph vertical bounds held during a drag so it doesn't rescale under the pointer.
+-    @State private var dragBounds: (lo: Double, top: Double)?
++    @EditroomLegacyState private var dragBounds: (lo: Double, top: Double)?
+     /// The highest top shown for this clip: the graph steps up when a zoom needs more room, never back down.
+-    @State private var keptTop = 0.0
++    @EditroomLegacyState private var keptTop = 0.0
+ 
+     /// The graph's height in fixed steps: 300%, then 500%, then 1000%. A zoom at (or dragged to) a step's
+     /// top moves the graph up to the next.
+@@ -3614,11 +3614,11 @@
+ 
+     private enum Part { case p1, p2, p3, p4, startLine, endLine }
+     private enum DragAxis { case horizontal, vertical }
+-    @State private var dragging: Part?
+-    @State private var dragAxis: DragAxis?
+-    @State private var drawn: (move: AxisMove, target: Double)?
+-    @State private var fromText = ""
+-    @State private var fromCancelled = false
++    @EditroomLegacyState private var dragging: Part?
++    @EditroomLegacyState private var dragAxis: DragAxis?
++    @EditroomLegacyState private var drawn: (move: AxisMove, target: Double)?
++    @EditroomLegacyState private var fromText = ""
++    @EditroomLegacyState private var fromCancelled = false
+     @FocusState private var fromFocused: Bool
+ 
+     private static let height: CGFloat = 76
+@@ -3938,7 +3938,7 @@
+ private struct ArrowSteps: ViewModifier {
+     let active: Bool
+     let step: (Bool, Bool) -> Void
+-    @State private var monitor: Any?
++    @EditroomLegacyState private var monitor: Any?
+ 
+     func body(content: Content) -> some View {
+         content
+@@ -3976,7 +3976,7 @@
+ private struct CaptionEye: View {
+     let on: Bool
+     let action: () -> Void
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         Button(action: action) {
+@@ -4000,10 +4000,10 @@
+ private struct CaptionTextField: View {
+     @ObservedObject var model: EditorModel
+     let block: CaptionBlock
+-    @State private var text = ""
++    @EditroomLegacyState private var text = ""
+     /// The caption as it was when typing began: its words are the ones retyped, however the text changes.
+-    @State private var editing: CaptionBlock?
+-    @State private var cancelled = false
++    @EditroomLegacyState private var editing: CaptionBlock?
++    @EditroomLegacyState private var cancelled = false
+     @FocusState private var focused: Bool
+ 
+     var body: some View {
+--- a/Editroom/UI/LibraryView.swift
++++ b/Editroom/UI/LibraryView.swift
+@@ -4,14 +4,14 @@
+ struct LibraryView: View {
+     @ObservedObject var model: EditorModel
+     @ObservedObject var media: MediaStore
+-    @State private var dropTargeted = false
+-    @State private var search = ""
++    @EditroomLegacyState private var dropTargeted = false
++    @EditroomLegacyState private var search = ""
+     /// Thumbnails (the default) or a list, from Settings > General.
+     @AppStorage(MediaLayout.key) private var layout = MediaLayout.thumbnails
+     /// How wide the panel is, so a list's pictures can grow a little when it's widened.
+-    @State private var panelWidth: CGFloat = 252
++    @EditroomLegacyState private var panelWidth: CGFloat = 252
+     /// How tall the panel is, so a click anywhere below the items (not just between them) clears what's picked.
+-    @State private var panelHeight: CGFloat = 400
++    @EditroomLegacyState private var panelHeight: CGFloat = 400
+ 
+     /// 64 points wide at the usual width, up to 104 as the panel is widened.
+     private var thumbWidth: CGFloat { min(104, max(64, 64 + (panelWidth - 252) * 0.21)) }
+@@ -296,8 +296,8 @@
+     let asset: MediaAsset
+     let offline: Bool
+     var compact = false
+-    @State private var scrub: CGFloat?
+-    @State private var frame: CGImage?
++    @EditroomLegacyState private var scrub: CGFloat?
++    @EditroomLegacyState private var frame: CGImage?
+ 
+     var body: some View {
+         GeometryReader { g in
+@@ -387,7 +387,7 @@
+     let symbol: String
+     let payload: DragPayload
+     let help: String
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         Glyph(symbol: symbol, size: 12)
+@@ -474,7 +474,7 @@
+     /// The sequence already has this video's size and rate. Passed in (rather than read from the
+     /// model in the menu) so the row, and its menu, update when the sequence changes.
+     let matchesSequence: Bool
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     /// Under the name: just how long it is (the frame size is on hover).
+     private var detail: String {
+@@ -549,7 +549,7 @@
+     let picked: Bool
+     let pickedCount: Int
+     let matchesSequence: Bool
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         VStack(alignment: .leading, spacing: 5) {
+@@ -695,7 +695,7 @@
+     let picked: Bool
+     let pickedCount: Int
+     let clearSearch: () -> Void
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         VStack(alignment: .leading, spacing: 5) {
+@@ -738,7 +738,7 @@
+     let picked: Bool
+     let pickedCount: Int
+     let clearSearch: () -> Void
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         let missing = !MediaFolder.isFolder(folder)
+@@ -773,7 +773,7 @@
+     let model: EditorModel
+     let tree: MediaTree
+     let folder: String
+-    @State private var hoveringBack = false
++    @EditroomLegacyState private var hoveringBack = false
+ 
+     var body: some View {
+         let trail = tree.trail(folder)
+--- a/Editroom/UI/MagicPopover.swift
++++ b/Editroom/UI/MagicPopover.swift
+@@ -378,7 +378,7 @@
+ private struct IdeasMenu: View {
+     let sections: [(String, [Idea])]
+     let use: (String) -> Void
+-    @State private var anchor = MenuAnchor()
++    @EditroomLegacyState private var anchor = MenuAnchor()
+ 
+     var body: some View {
+         Button(action: open) { MenuIcon(symbol: "lightbulb") }
+@@ -412,7 +412,7 @@
+     let use: (String) -> Void
+ 
+     /// The button's own view, so the menu opens under it (as Ideas does).
+-    @State private var anchor = MenuAnchor()
++    @EditroomLegacyState private var anchor = MenuAnchor()
+ 
+     var body: some View {
+         Button(action: open) { MenuIcon(symbol: "clock.arrow.circlepath") }
+@@ -506,7 +506,7 @@
+ /// The round icon button Ideas and History open from.
+ private struct MenuIcon: View {
+     let symbol: String
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         Image(systemName: symbol)
+@@ -540,11 +540,11 @@
+     let placeholder: String
+     let submit: () -> Void
+ 
+-    @State private var textHeight: Double = 0
++    @EditroomLegacyState private var textHeight: Double = 0
+     /// What's typed after an `@` at the caret; nil when there's no list.
+-    @State private var query: String?
+-    @State private var picked = 0
+-    @State private var controller = MentionController()
++    @EditroomLegacyState private var query: String?
++    @EditroomLegacyState private var picked = 0
++    @EditroomLegacyState private var controller = MentionController()
+ 
+     static let baseHeight = 66.0
+     static let maxHeight = baseHeight * 3
+@@ -918,7 +918,7 @@
+     @ObservedObject var ai: MagicAgent
+     /// With only Local to pick, the menu offers this: Settings › Magic, to add an AI.
+     var addModel: (() -> Void)? = nil
+-    @State private var anchor = MenuAnchor()
++    @EditroomLegacyState private var anchor = MenuAnchor()
+ 
+     var body: some View {
+         Button(action: open) {
+--- a/Editroom/UI/PreviewView.swift
++++ b/Editroom/UI/PreviewView.swift
+@@ -94,10 +94,10 @@
+ struct PreviewView: View {
+     @ObservedObject var model: EditorModel
+     @ObservedObject var source: SourcePreviewState
+-    @State private var moveStart: (x: Double, y: Double)?
+-    @State private var moveEditStart: (x: Bool, y: Bool) = (false, false)
++    @EditroomLegacyState private var moveStart: (x: Double, y: Double)?
++    @EditroomLegacyState private var moveEditStart: (x: Bool, y: Bool) = (false, false)
+     /// Viewer magnification; nil fits the frame to the space available.
+-    @State private var zoom: Double?
++    @EditroomLegacyState private var zoom: Double?
+ 
+     init(model: EditorModel) {
+         self.model = model
+@@ -258,7 +258,7 @@
+     let mask: ClipMask
+     let w: CGFloat
+     let h: CGFloat
+-    @State private var start: ClipMask?
++    @EditroomLegacyState private var start: ClipMask?
+ 
+     /// Where the clip's picture is placed now: its scale, and its offset as a fraction of the frame.
+     private var placed: (scale: CGFloat, dx: CGFloat, dy: CGFloat) {
+@@ -479,7 +479,7 @@
+ private struct EmptyViewerPrompt: View {
+     let hasMedia: Bool
+     let onImport: () -> Void
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     /// The viewer is black in every theme, so on Light this uses Dark's colours, not Light's dark ones.
+     private var p: Palette { Theme.current.isLight ? AppTheme.dark.palette : Theme.p }
+@@ -551,9 +551,9 @@
+     let fps: Double
+     let onJump: (Double) -> Void
+     @ObservedObject private var themes = ThemeStore.shared
+-    @State private var editing = false
+-    @State private var text = ""
+-    @State private var hovering = false
++    @EditroomLegacyState private var editing = false
++    @EditroomLegacyState private var text = ""
++    @EditroomLegacyState private var hovering = false
+     @FocusState private var focused: Bool
+ 
+     var body: some View {
+@@ -601,7 +601,7 @@
+ private struct PlayButton: View {
+     let playing: Bool
+     let action: () -> Void
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         Button(action: action) {
+--- a/Editroom/UI/SettingsView.swift
++++ b/Editroom/UI/SettingsView.swift
+@@ -21,7 +21,7 @@
+     }
+ 
+     @AppStorage("settingsTab") private var tabKey = "shortcuts"
+-    @State private var hovered: Tab?
++    @EditroomLegacyState private var hovered: Tab?
+     /// A new theme rebuilds these views, so every colour is read again.
+     @ObservedObject private var themes = ThemeStore.shared
+     /// General was called Appearance, and may still be the tab kept from then.
+@@ -165,8 +165,8 @@
+ /// own by default, or one picked here. Languages this Mac can't hear are said, not guessed at.
+ private struct SpeechLanguageRow: View {
+     @AppStorage(Transcripts.languageKey) private var chosen = ""
+-    @State private var languages: [Locale] = []
+-    @State private var unavailable: [String] = []
++    @EditroomLegacyState private var languages: [Locale] = []
++    @EditroomLegacyState private var unavailable: [String] = []
+ 
+     private static func name(_ l: Locale) -> String { Locale.current.localizedString(forIdentifier: l.identifier) ?? l.identifier }
+     private var macLanguage: String {
+@@ -289,7 +289,7 @@
+     let theme: AppTheme
+     let selected: Bool
+     let pick: () -> Void
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     /// Auto: Light on the left, Dark on the right.
+     @ViewBuilder private var preview: some View {
+@@ -439,7 +439,7 @@
+ private struct ShortcutSettings: View {
+     @ObservedObject var keys = ShortcutStore.shared
+     @StateObject private var recorder = ShortcutRecorder()
+-    @State private var search = ""
++    @EditroomLegacyState private var search = ""
+ 
+     /// The skimming choice under Play / Pause shows with it, and for searches about skimming.
+     private var showsSkim: Bool {
+@@ -535,7 +535,7 @@
+     let action: ShortcutAction
+     @ObservedObject var keys: ShortcutStore
+     @ObservedObject var recorder: ShortcutRecorder
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     private var recording: Bool { keys.recording == action }
+ 
+@@ -687,7 +687,7 @@
+ /// For AI apps without a Connect button: one prompt to paste into them, which they follow to connect and start.
+ private struct OwnAgentRow: View {
+     let enabled: Bool
+-    @State private var copied = false
++    @EditroomLegacyState private var copied = false
+ 
+     private var prompt: String {
+         let launcher = Bundle.main.executablePath ?? "/Applications/Editroom.app/Contents/MacOS/Editroom"
+--- a/Editroom/UI/TabStrip.swift
++++ b/Editroom/UI/TabStrip.swift
+@@ -55,7 +55,7 @@
+ private struct MoreTabsButton: View {
+     let hidden: [EditorModel]
+     let pick: (EditorModel) -> Void
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         Button {
+@@ -143,7 +143,7 @@
+     let select: () -> Void
+     let close: () -> Void
+     let closeOthers: (() -> Void)?
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         // The only tab shows × on hover (closing its project), unless it's already empty.
+@@ -189,7 +189,7 @@
+ 
+ private struct TabCloseButton: View {
+     let action: () -> Void
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         Button(action: action) {
+@@ -208,7 +208,7 @@
+ 
+ private struct NewTabButton: View {
+     let action: () -> Void
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         Button(action: action) {
+--- a/Editroom/UI/Theme.swift
++++ b/Editroom/UI/Theme.swift
+@@ -276,7 +276,7 @@
+     /// Shifts the glyph up (negative) or down to centre symbols whose weight sits off-centre.
+     var nudge: CGFloat = 0
+     let action: () -> Void
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+     @Environment(\.isEnabled) private var enabled
+ 
+     var body: some View {
+@@ -461,8 +461,8 @@
+     let vertical: Bool
+     let onDrag: (CGFloat) -> Void
+     @ObservedObject private var magic = MagicState.shared
+-    @State private var hovering = false
+-    @State private var dragging = false
++    @EditroomLegacyState private var hovering = false
++    @EditroomLegacyState private var dragging = false
+ 
+     private var locked: Bool { magic.stage != nil }
+ 
+--- a/Editroom/UI/TimelineCanvas.swift
++++ b/Editroom/UI/TimelineCanvas.swift
+@@ -2362,7 +2362,7 @@
+ struct MarkerPanel: View {
+     @ObservedObject var model: EditorModel
+     let id: UUID
+-    @State private var name = ""
++    @EditroomLegacyState private var name = ""
+     @FocusState private var nameFocused: Bool
+ 
+     private var marker: Marker? { model.project.markers?.first { $0.id == id } }
+@@ -2442,7 +2442,7 @@
+     let fps: Double
+     let current: Bool
+     let action: () -> Void
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         Button(action: action) {
+--- a/Editroom/UI/TimelinePanel.swift
++++ b/Editroom/UI/TimelinePanel.swift
+@@ -69,7 +69,7 @@
+ struct RangeReadout: View {
+     @ObservedObject var model: EditorModel
+     @ObservedObject private var themes = ThemeStore.shared
+-    @State private var hoveringClear = false
++    @EditroomLegacyState private var hoveringClear = false
+ 
+     var body: some View {
+         let p = model.project
+@@ -123,7 +123,7 @@
+     let on: Bool
+     let help: String
+     let action: () -> Void
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         Button(action: action) {
+@@ -147,7 +147,7 @@
+     let on: Bool
+     let help: String
+     let action: () -> Void
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         Button(action: action) {
+@@ -173,7 +173,7 @@
+     let title: String
+     let help: String
+     let action: () -> Void
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+     @Environment(\.isEnabled) private var enabled
+ 
+     var body: some View {
+@@ -292,8 +292,8 @@
+ struct ZoomScrollBar: View {
+     @ObservedObject var model: EditorModel
+     @ObservedObject var view: TimelineViewState
+-    @State private var drag: BarDrag?
+-    @State private var hot: Int?
++    @EditroomLegacyState private var drag: BarDrag?
++    @EditroomLegacyState private var hot: Int?
+ 
+     var body: some View {
+         GeometryReader { geo in
+@@ -389,8 +389,8 @@
+ struct RowScaleBar: View {
+     @ObservedObject var model: EditorModel
+     @ObservedObject var view: TimelineViewState
+-    @State private var drag: BarDrag?
+-    @State private var hot: Int?
++    @EditroomLegacyState private var drag: BarDrag?
++    @EditroomLegacyState private var hot: Int?
+ 
+     var body: some View {
+         GeometryReader { geo in
+@@ -549,7 +549,7 @@
+ struct AddTrackButton: View {
+     let label: String
+     let action: () -> Void
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         Button(action: action) {
+@@ -576,7 +576,7 @@
+     let track: Track
+     let label: String
+     let canDelete: Bool
+-    @State private var draft = ""
++    @EditroomLegacyState private var draft = ""
+     @FocusState private var typing: Bool
+ 
+     private func update(_ body: @escaping (inout Track) -> Void) {
+@@ -709,7 +709,7 @@
+     let on: Bool
+     let help: String
+     let action: () -> Void
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         Button(action: action) {
+@@ -733,7 +733,7 @@
+     let color: Color
+     let help: String
+     let action: () -> Void
+-    @State private var hovering = false
++    @EditroomLegacyState private var hovering = false
+ 
+     var body: some View {
+         Button(action: action) {
+@@ -801,10 +801,10 @@
+     let db: Double
+     let onChange: (Double) -> Void
+     let onEnd: () -> Void
+-    @State private var hovering = false
+-    @State private var startDB: Double?
+-    @State private var editing = false
+-    @State private var text = ""
++    @EditroomLegacyState private var hovering = false
++    @EditroomLegacyState private var startDB: Double?
++    @EditroomLegacyState private var editing = false
++    @EditroomLegacyState private var text = ""
+     @FocusState private var focused: Bool
+ 
+     var body: some View {

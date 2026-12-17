@@ -198,11 +198,11 @@ final class Exporter: ObservableObject {
                                                    reframe: settings.crops(project) ? settings.reframe : nil,
                                                    // Video drawn bigger than its pixels (a 1080p sequence at 4K) is upscaled, not stretched.
                                                    upscale: true) else {
-            state = .failed("The timeline is empty.")
+            state = .failed(EditroomLocalization.text("The timeline is empty."))
             return
         }
         if wav && !built.hasAudio {
-            state = .failed("There's no audio on the timeline.")
+            state = .failed(EditroomLocalization.text("There's no audio on the timeline."))
             return
         }
         // An equalizer can lift peaks past full, so sound that goes through one always goes through the limiter too.
@@ -457,7 +457,7 @@ final class ExportJob {
                                     hdr ? kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange : kCVPixelFormatType_32BGRA])
             output.videoComposition = built.videoComposition
             output.alwaysCopiesSampleData = false
-            guard reader.canAdd(output) else { throw NSError(domain: "Editroom", code: 2, userInfo: [NSLocalizedDescriptionKey: "Couldn't set up video rendering."]) }
+            guard reader.canAdd(output) else { throw NSError(domain: "Editroom", code: 2, userInfo: [NSLocalizedDescriptionKey: EditroomLocalization.text("Couldn't set up video rendering.")]) }
             reader.add(output)
 
             var compression: [String: Any] = [
@@ -486,7 +486,7 @@ final class ExportJob {
                 ],
             ])
             input.expectsMediaDataInRealTime = false
-            guard writer.canAdd(input) else { throw NSError(domain: "Editroom", code: 3, userInfo: [NSLocalizedDescriptionKey: "This resolution isn't supported by the encoder."]) }
+            guard writer.canAdd(input) else { throw NSError(domain: "Editroom", code: 3, userInfo: [NSLocalizedDescriptionKey: EditroomLocalization.text("This resolution isn't supported by the encoder.")]) }
             writer.add(input)
             pairs.append((output, input))
         }
@@ -521,7 +521,7 @@ final class ExportJob {
             if built.usesEqualizer {
                 // Each track with an equalizer is read on its own, from this same reader.
                 guard let mix = EqualizedMix(built, reader: reader) else {
-                    throw NSError(domain: "Editroom", code: 7, userInfo: [NSLocalizedDescriptionKey: "Couldn't set up the equalizer."])
+                    throw NSError(domain: "Editroom", code: 7, userInfo: [NSLocalizedDescriptionKey: EditroomLocalization.text("Couldn't set up the equalizer.")])
                 }
                 equalized = mix
                 output = mix.output
@@ -559,7 +559,7 @@ final class ExportJob {
                 }
             }
         }
-        guard !pairs.isEmpty else { throw NSError(domain: "Editroom", code: 4, userInfo: [NSLocalizedDescriptionKey: "Nothing to export."]) }
+        guard !pairs.isEmpty else { throw NSError(domain: "Editroom", code: 4, userInfo: [NSLocalizedDescriptionKey: EditroomLocalization.text("Nothing to export.")]) }
     }
 
     func run(progress: @escaping (Double) -> Void, completion: @escaping (Error?) -> Void) {
@@ -622,10 +622,10 @@ final class ExportJob {
             let error: Error
             if self.reader.status == .failed || self.writer.status == .failed {
                 error = self.reader.error ?? self.writer.error
-                    ?? NSError(domain: "Editroom", code: 5, userInfo: [NSLocalizedDescriptionKey: "Export failed unexpectedly."])
+                    ?? NSError(domain: "Editroom", code: 5, userInfo: [NSLocalizedDescriptionKey: EditroomLocalization.text("Export failed unexpectedly.")])
             } else if idle >= 90 {
                 error = NSError(domain: "Editroom", code: 6, userInfo: [
-                    NSLocalizedDescriptionKey: "Export stalled — the video encoder stopped responding. Try exporting at a lower resolution or shorter segment."
+                    NSLocalizedDescriptionKey: EditroomLocalization.text("Export stalled — the video encoder stopped responding. Try exporting at a lower resolution or shorter segment.")
                 ])
             } else {
                 return

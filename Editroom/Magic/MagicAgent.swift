@@ -457,7 +457,7 @@ final class MagicAgent: ObservableObject {
         log("MAGIC AI \(kind.rawValue) request \"\(request)\"")
         Task {
             guard await serverReady() else {
-                alert("Couldn't start Magic", "Editroom couldn't open its connection for \(kind.name).")
+                alert(EditroomLocalization.text("Couldn't start Magic"), EditroomLocalization.format("Editroom couldn't open its connection for %@.", kind.name))
                 return done()
             }
             guard await signIn(kind, cli) else { return done() }
@@ -507,18 +507,18 @@ final class MagicAgent: ObservableObject {
         if await signedIn(kind, cli) { return true }
         if kind == .gemini { askToSignInToAntigravity(); return false }
         let ask = EditroomAlert()
-        ask.messageText = "Sign in to \(kind.name)"
+        ask.messageText = EditroomLocalization.format("Sign in to %@", kind.name)
         ask.informativeText = kind == .claude
-            ? "Magic uses Claude through Claude Code on this Mac, with your Claude plan. It needs signing in once, in your browser."
-            : "Magic uses ChatGPT through Codex, which comes with the ChatGPT app, with your ChatGPT plan. It needs signing in once, in your browser."
-        ask.addButton(withTitle: "Sign In")
-        ask.addButton(withTitle: "Cancel")
+            ? EditroomLocalization.text("Magic uses Claude through Claude Code on this Mac, with your Claude plan. It needs signing in once, in your browser.")
+            : EditroomLocalization.text("Magic uses ChatGPT through Codex, which comes with the ChatGPT app, with your ChatGPT plan. It needs signing in once, in your browser.")
+        ask.addButton(withTitle: EditroomLocalization.text("Sign In"))
+        ask.addButton(withTitle: EditroomLocalization.text("Cancel"))
         guard ask.runModal() == .alertFirstButtonReturn else { return false }
-        status = "Signing in to \(kind.name)"
+        status = EditroomLocalization.format("Signing in to %@", kind.name)
         let out = await run(cli, kind == .claude ? ["auth", "login", "--claudeai"] : ["login"])
         guard !stopped else { return false }
         if await signedIn(kind, cli) { return true }
-        alert("\(kind.name) isn't signed in", out.isEmpty ? "Signing in didn't finish." : String(out.prefix(600)))
+        alert(EditroomLocalization.format("%@ isn't signed in", kind.name), out.isEmpty ? EditroomLocalization.text("Signing in didn't finish.") : String(out.prefix(600)))
         return false
     }
 
@@ -541,10 +541,10 @@ final class MagicAgent: ObservableObject {
     /// Antigravity's CLI uses the Antigravity app's Google sign-in: that's where it's done, not here.
     private func askToSignInToAntigravity() {
         let ask = EditroomAlert()
-        ask.messageText = "Sign in to Antigravity"
-        ask.informativeText = "Magic uses Gemini through Antigravity, with your Google plan. Open Antigravity, sign in there, then try again."
-        ask.addButton(withTitle: "Open Antigravity")
-        ask.addButton(withTitle: "Cancel")
+        ask.messageText = EditroomLocalization.text("Sign in to Antigravity")
+        ask.informativeText = EditroomLocalization.text("Magic uses Gemini through Antigravity, with your Google plan. Open Antigravity, sign in there, then try again.")
+        ask.addButton(withTitle: EditroomLocalization.text("Open Antigravity"))
+        ask.addButton(withTitle: EditroomLocalization.text("Cancel"))
         guard ask.runModal() == .alertFirstButtonReturn, let url = AgentConnect.appURL(AgentConnect.antigravityBundleID) else { return }
         NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
     }
@@ -665,7 +665,7 @@ final class MagicAgent: ObservableObject {
         do {
             try p.run()
         } catch {
-            alert("Couldn't start \(kind.name)", error.localizedDescription)
+            alert(EditroomLocalization.format("Couldn't start %@", kind.name), error.localizedDescription)
             return done()
         }
         if kind != .gemini { input.fileHandleForWriting.write(Data(brief.utf8)) }
@@ -789,11 +789,11 @@ final class MagicAgent: ObservableObject {
         }
         if let failure, edits.isEmpty {
             log("MAGIC AI failure: \(failure) \(stderr.suffix(400))")
-            return alert("\(kind.name) couldn't make the edit", String(failure.prefix(600)))
+            return alert(EditroomLocalization.format("%@ couldn't make the edit", kind.name), String(failure.prefix(600)))
         }
         if edits.isEmpty, code != 0 {
             log("MAGIC AI failure: exit \(code) \(stderr.suffix(400))")
-            return alert("\(kind.name) couldn't make the edit", String((stderr.isEmpty ? "It stopped (code \(code))." : stderr).suffix(600)))
+            return alert(EditroomLocalization.format("%@ couldn't make the edit", kind.name), String((stderr.isEmpty ? EditroomLocalization.format("It stopped (code %lld).", Int(code)) : stderr).suffix(600)))
         }
         let said = lastMessage.trimmingCharacters(in: .whitespacesAndNewlines)
         // Played now, even from another app: it doesn't wait to be watched (the Dock icon bounces to say so).
@@ -813,25 +813,25 @@ final class MagicAgent: ObservableObject {
     private func signInAgain(_ kind: Kind) {
         if kind == .gemini { return askToSignInToAntigravity() }
         let ask = EditroomAlert()
-        ask.messageText = "Sign in to \(kind.name) again"
+        ask.messageText = EditroomLocalization.format("Sign in to %@ again", kind.name)
         ask.informativeText = kind == .claude
-            ? "Claude Code's sign-in on this Mac has expired. Sign in again in your browser, and Magic will try your request again."
-            : "Codex's sign-in on this Mac has expired. Sign in again in your browser, and Magic will try your request again."
-        ask.addButton(withTitle: "Sign In")
-        ask.addButton(withTitle: "Cancel")
+            ? EditroomLocalization.text("Claude Code's sign-in on this Mac has expired. Sign in again in your browser, and Magic will try your request again.")
+            : EditroomLocalization.text("Codex's sign-in on this Mac has expired. Sign in again in your browser, and Magic will try your request again.")
+        ask.addButton(withTitle: EditroomLocalization.text("Sign In"))
+        ask.addButton(withTitle: EditroomLocalization.text("Cancel"))
         guard ask.runModal() == .alertFirstButtonReturn,
               let cli = kind.cli else { return }
         let retry = lastRun
         running = true
         stopped = false
-        status = "Signing in to \(kind.name)"
+        status = EditroomLocalization.format("Signing in to %@", kind.name)
         Task {
             let out = await run(cli, kind == .claude ? ["auth", "login", "--claudeai"] : ["login"])
             running = false
             status = nil
             guard !stopped else { return }
             guard await signedIn(kind, cli) else {
-                return alert("\(kind.name) isn't signed in", out.isEmpty ? "Signing in didn't finish." : String(out.prefix(600)))
+                return alert(EditroomLocalization.format("%@ isn't signed in", kind.name), out.isEmpty ? EditroomLocalization.text("Signing in didn't finish.") : String(out.prefix(600)))
             }
             log("MAGIC AI signed in again; asking again")
             if let retry, retry.kind == kind, let model {

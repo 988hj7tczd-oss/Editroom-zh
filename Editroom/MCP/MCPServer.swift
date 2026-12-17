@@ -79,7 +79,7 @@ final class MCPServer: ObservableObject {
                         let s = MCPServer.shared
                         s.running = true
                         s.listeningPort = s.listener?.port?.rawValue
-                        s.problem = number == 0 ? "Another copy of Editroom is answering AI apps; this one only runs its own Magic." : nil
+                        s.problem = number == 0 ? EditroomLocalization.text("Another copy of Editroom is answering AI apps; this one only runs its own Magic.") : nil
                     case .failed(let e):
                         let s = MCPServer.shared
                         s.running = false
@@ -90,7 +90,7 @@ final class MCPServer: ObservableObject {
                             // Someone else (another copy of Editroom) has the usual port.
                             s.listen(on: 0)
                         } else {
-                            s.problem = "Couldn't listen on port \(Self.port): \(e.localizedDescription)"
+                            s.problem = EditroomLocalization.format("Couldn't listen on port %lld: %@", Int(Self.port), e.localizedDescription)
                         }
                     case .cancelled:
                         MCPServer.shared.running = false

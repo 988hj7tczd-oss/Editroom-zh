@@ -2,6 +2,10 @@
 
 # Editroom
 
+[简体中文说明](README.zh-CN.md) · [下载 Editroom 中文版 v0.1.0](https://github.com/988hj7tczd-oss/Editroom-zh/releases/tag/v0.1.0)
+
+![Editroom 中文版剪辑工作区](docs/editroom-zh-ui.png)
+
 Fast and powerful video editing for Mac. Free, open source, and always yours.
 
 Editroom has the pro editing tools you need — color grading, speed ramps, transitions, audio mixing, loudness targets and exports in any shape — in a 7.5 MB app that plays 4K in realtime, with no proxies or buffering. Say what you want and watch Claude, ChatGPT or your Mac cut it for you.
