@@ -16,7 +16,9 @@ Because it's open source, you can download the Xcode project and add, remove, or
 
 ## Installation
 
-Download the latest release from [GitHub Releases](https://github.com/robbietilton/Editroom/releases/latest), open the DMG and drag Editroom to Applications. Editroom checks for updates itself (Editroom › Check for Updates…).
+**简体中文版：**前往 [本仓库 v0.1.0](https://github.com/988hj7tczd-oss/Editroom-zh/releases/tag/v0.1.0) 下载 Apple 芯片版 DMG。此版本未经过 Apple 公证，也不会使用上游的自动更新。
+
+For the official upstream (English) build, see [Robbie Tilton's GitHub Releases](https://github.com/robbietilton/Editroom/releases/latest).
 
 ## Features
 
