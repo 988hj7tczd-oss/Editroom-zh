@@ -1,0 +1,51 @@
+name: Build Editroom ZH for local validation
+on:
+  push:
+    branches: [localization/zh-hans]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Compile arm64 validation build
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          /usr/libexec/PlistBuddy -c 'Delete :SUFeedURL' Info.plist
+          /usr/libexec/PlistBuddy -c 'Set :SUEnableAutomaticChecks false' Info.plist
+          /usr/libexec/PlistBuddy -c 'Set :CFBundleDocumentTypes:0:LSHandlerRank Alternate' Info.plist
+          xcodebuild -project Editroom.xcodeproj -scheme Editroom -configuration Release \
+            -destination 'generic/platform=macOS' -derivedDataPath "$RUNNER_TEMP/EditroomBuild" \
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO PRODUCT_BUNDLE_IDENTIFIER=com.aihouse.EditroomZH \
+            'INFOPLIST_KEY_CFBundleDisplayName=Editroom 中文版' build
+      - name: Verify Chinese resource and package validation copy
+        shell: bash
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/EditroomBuild/Build/Products/Release/Editroom.app"
+          test -x "$app/Contents/MacOS/Editroom"
+          test -x "$app/Contents/MacOS/ffmpeg"
+          /usr/bin/lipo -verify_arch arm64 "$app/Contents/MacOS/Editroom"
+          catalog="$app/Contents/Resources/zh-Hans.lproj/Localizable.strings"
+          test -s "$catalog"
+          /usr/bin/plutil -lint "$catalog"
+          /usr/bin/plutil -extract Cancel raw "$catalog" | grep -Fx '取消'
+          /usr/bin/codesign --force --deep --sign - "$app"
+          /usr/bin/codesign --verify --deep --strict "$app"
+          mv "$app" "$(dirname "$app")/Editroom-ZH.app"
+          mkdir -p out
+          ditto -c -k --keepParent "$(dirname "$app")/Editroom-ZH.app" out/Editroom-ZH-Validation-arm64.zip
+          (cd out && shasum -a 256 Editroom-ZH-Validation-arm64.zip > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Editroom-ZH-Validation-arm64
+          path: out/
+          retention-days: 1
+          if-no-files-found: error
