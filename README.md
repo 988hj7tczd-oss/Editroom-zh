@@ -2,7 +2,9 @@
 
 # Editroom
 
-[简体中文说明](README.zh-CN.md)
+[简体中文说明](README.zh-CN.md) · [下载 Editroom 中文版 v0.1.0](https://github.com/988hj7tczd-oss/Editroom-zh/releases/tag/v0.1.0)
+
+![Editroom 中文版剪辑工作区](docs/editroom-zh-ui.png)
 
 Fast and powerful video editing for Mac. Free, open source, and always yours.
 
