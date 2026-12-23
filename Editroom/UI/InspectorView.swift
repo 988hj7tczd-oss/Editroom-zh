@@ -2206,7 +2206,7 @@ private struct ClipPropertiesMenu: View {
             // (Their shortcuts are the Clip menu's; given here too, they'd run twice.)
             Button("Copy Properties") { model.copyProperties() }.disabled(!model.canCopyProperties)
             if let paste {
-                Button(paste.title, action: paste.action)
+                Button(EditroomLocalization.text(paste.title), action: paste.action)
             } else {
                 Button("Paste Properties") { model.pasteProperties() }.disabled(!model.canPasteProperties)
             }

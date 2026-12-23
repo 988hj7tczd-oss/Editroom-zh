@@ -8699,6 +8699,83 @@
           }
         }
       }
+    },
+    "Video Scopes": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "视频示波器"
+          }
+        }
+      }
+    },
+    "Waveform": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亮度波形图"
+          }
+        }
+      }
+    },
+    "RGB Parade": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RGB 分量图"
+          }
+        }
+      }
+    },
+    "Vectorscope": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "矢量示波器"
+          }
+        }
+      }
+    },
+    "Brightness across the picture, from black (0) to white (100)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示画面各处亮度，从黑色（0）到白色（100）。"
+          }
+        }
+      }
+    },
+    "Red, green and blue across the picture. Uneven channels show a colour cast": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示画面各处的红、绿、蓝通道；通道不均衡可能表示偏色。"
+          }
+        }
+      }
+    },
+    "Hue by direction, saturation by distance from the middle. Skin tones fall along the diagonal line": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "方向代表色相，离中心的距离代表饱和度；对角线表示肤色方向。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
