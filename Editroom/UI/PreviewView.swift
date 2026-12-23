@@ -72,15 +72,20 @@ final class PreviewSurface: NSView {
     }
 
     @objc private func step(_ sender: CADisplayLink) {
-        if model.engine.isEmpty {
-            if current != nil {
-                current = nil
-                show(nil)
-            }
-        } else if let buffer = model.engine.pullFrame() {
+        let empty = model.engine.isEmpty
+        let buffer = empty ? nil : model.engine.pullFrame()
+        if let buffer {
             current = buffer
             show(buffer)
+        } else if empty, current != nil {
+            current = nil
+            show(nil)
         }
+        if model.sourcePreview.waitingForTimelineFrame, buffer != nil || empty || !model.isPlaying {
+            model.sourcePreview.clear()
+        }
+        // Not while a source clip covers the timeline's picture.
+        model.scopes.update(model.showScopes && !model.viewerOnly && model.sourcePreview.current == nil ? current : nil)
         model.tick()
     }
 }
@@ -121,23 +126,28 @@ struct PreviewView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            GeometryReader { geo in
-                let aspect = model.project.aspect
-                let fit = min(geo.size.width, geo.size.height * aspect)
-                // 100% is one frame pixel per screen pixel.
-                let scale = NSScreen.main?.backingScaleFactor ?? 2
-                let w = zoom.map { CGFloat(Double(model.project.width) * $0) / scale } ?? fit
-                let h = w / aspect
-                let viewer = picture(w: w, h: h)
-                if w <= geo.size.width + 0.5 && h <= geo.size.height + 0.5 {
-                    viewer.background(MagicAnchor(key: "viewer")).position(x: geo.size.width / 2, y: geo.size.height / 2)
-                } else {
-                    // Zoomed past the space: Magic's glow follows what's in view, not the whole picture.
-                    ScrollView([.horizontal, .vertical]) {
-                        viewer.frame(minWidth: geo.size.width, minHeight: geo.size.height)
+            HStack(spacing: 16) {
+                GeometryReader { geo in
+                    let aspect = model.project.aspect
+                    let fit = min(geo.size.width, geo.size.height * aspect)
+                    // 100% is one frame pixel per screen pixel.
+                    let scale = NSScreen.main?.backingScaleFactor ?? 2
+                    let w = zoom.map { CGFloat(Double(model.project.width) * $0) / scale } ?? fit
+                    let h = w / aspect
+                    let viewer = picture(w: w, h: h)
+                    if w <= geo.size.width + 0.5 && h <= geo.size.height + 0.5 {
+                        viewer.background(MagicAnchor(key: "viewer")).position(x: geo.size.width / 2, y: geo.size.height / 2)
+                    } else {
+                        // Zoomed past the space: Magic's glow follows what's in view, not the whole picture.
+                        ScrollView([.horizontal, .vertical]) {
+                            viewer.frame(minWidth: geo.size.width, minHeight: geo.size.height)
+                        }
+                        .scrollIndicators(.visible)
+                        .background(MagicAnchor(key: "viewer"))
                     }
-                    .scrollIndicators(.visible)
-                    .background(MagicAnchor(key: "viewer"))
+                }
+                if model.showScopes && !model.viewerOnly {
+                    VideoScopesPanel(scopes: model.scopes, hdr: model.project.hdr == true)
                 }
             }
             .padding(.horizontal, 16)
@@ -156,8 +166,7 @@ struct PreviewView: View {
                         .frame(width: w, height: h)
                         // Square, as the export is, with its faint edge drawn just outside the picture, not over it.
                         .overlay(Rectangle().inset(by: -0.5).stroke(Theme.ink.opacity(0.05), lineWidth: 1))
-                    // Nothing on the timeline yet: say how to start, and take a click as "import". Not while
-                    // a Media item is hovered: its frame is drawn underneath, by the player, once skimming rests.
+                    // A hovered media frame replaces the import prompt even on an empty timeline.
                     if model.project.clips.isEmpty, source.current == nil {
                         EmptyViewerPrompt(hasMedia: !model.project.assets.isEmpty) { model.showImportPanel() }
                             .frame(width: w, height: h)
@@ -373,6 +382,8 @@ struct TransportBar: View {
     @ObservedObject private var themes = ThemeStore.shared
     let meters: MeterState
     @Binding var zoom: Double?
+    /// Narrower, the Video Scopes button would run into the playback buttons (it's in the View menu too).
+    @State private var roomy = true
 
     private static let zooms: [(String, Double?)] = [("Fit", nil), ("25%", 0.25), ("50%", 0.5), ("100%", 1), ("200%", 2)]
 
@@ -388,6 +399,9 @@ struct TransportBar: View {
                 }
                 Spacer()
                 IconButton(symbol: "repeat", active: model.loop, size: 28, help: "Loop Playback (L)") { model.loop.toggle() }
+                if roomy && !model.viewerOnly {
+                    IconButton(symbol: "scopes", active: model.showScopes, size: 28, help: "Video Scopes") { model.showScopes.toggle() }
+                }
                 // Output level, left and right.
                 HStack(spacing: 2) {
                     LevelMeter(meters: meters, side: .left).frame(width: 4)
@@ -433,6 +447,7 @@ struct TransportBar: View {
         }
         .padding(.horizontal, 16)
         .frame(height: 76)
+        .onGeometryChange(for: Bool.self) { $0.size.width >= 620 } action: { roomy = $0 }
     }
 }
 
@@ -445,8 +460,7 @@ private struct SourceFrame: View {
         let a = current.asset
         let fps = a.fps > 1 ? a.fps : 30
         ZStack(alignment: .topLeading) {
-            // Until its first frame is decoded, the viewer's own picture stays showing underneath
-            // rather than going black.
+            // Cached trims use the player underneath and only need a time label here.
             if let img = current.image {
                 Color.black
                 Image(decorative: img, scale: 1)

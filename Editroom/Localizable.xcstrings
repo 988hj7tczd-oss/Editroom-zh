@@ -8679,6 +8679,26 @@
           }
         }
       }
+    },
+    "Reverse as Group": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成组倒放"
+          }
+        }
+      }
+    },
+    "Toggle Reverse": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换倒放"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

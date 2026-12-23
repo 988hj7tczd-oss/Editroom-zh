@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/icon.png" width="128" alt="Editroom icon"></p>
+<p align="left"><img src="docs/readme-icon.png" width="108" alt="Editroom icon"></p>
 
 # Editroom
 
@@ -32,6 +32,7 @@ Download the latest release from [GitHub Releases](https://github.com/robbietilt
 ### Color
 - Color grading: load your own LUTs or pick a look, then fine-tune exposure, contrast, white balance and saturation
 - Copy a grade from one clip and paste it onto others
+- Video scopes beside the viewer: waveform, RGB parade and vectorscope, in SDR and HDR
 
 ### Speed and transitions
 - Speed ramps: slow down part of a clip, then ease back to normal speed

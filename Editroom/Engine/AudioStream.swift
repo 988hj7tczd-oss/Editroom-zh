@@ -20,10 +20,13 @@ final class AudioStream: @unchecked Sendable {
     private let queue = DispatchQueue(label: "editroom.audio-stream", qos: .userInteractive)
     private var timer: DispatchSourceTimer?
     private var timerRunning = false
+    private static let log = Logger(subsystem: "com.editroom.playback", category: "sound")
 
     /// Snapshot of playback state and stretch map for lock-free main-thread `timelineTime(atHost:)`.
     private struct SyncState {
         var generation: UInt64 = 0
+        /// Told to play and not to stop since, even if the sound hasn't started yet.
+        var asked = false
         var primeGeneration: UInt64 = 0
         var playing = false
         var stretches: [(render: CMTime, offset: CMTime)] = []
@@ -81,7 +84,11 @@ final class AudioStream: @unchecked Sendable {
         var boost: Float = 1
         /// Headroom factor (> 1.0) divided out of `AVAudioMix` when clips on this lane have positive `clip.gainDB`.
         var clipBoost: Float = 1
-        var feed: Feed?
+        var feed: Feed? { didSet { retryAt = nil } }
+        /// When to try reading its sound again, after its reader failed.
+        var retryAt: Double?
+        /// Readers in a row that failed without giving any sound.
+        var failures = 0
         /// Where the last non-silent queued sound ends on `renderer`, in render and timeline time.
         var queuedEnd: (render: CMTime, media: CMTime)?
         /// How far ahead `feed` has been pumped (including skipped silent gap buffers).
@@ -177,6 +184,8 @@ final class AudioStream: @unchecked Sendable {
     private var lanes: [UUID: Lane] = [:]
     /// Pre-attached idle renderers so dragging a clip onto a brand-new audio track while playing never calls
     /// `synchronizer.addRenderer` mid-playback (which briefly interrupts every other track).
+    /// Keep them attached but idle. Enqueuing silence on every spare makes
+    /// the synchronizer stop each one on pause, delaying the next Play.
     private static let sparePoolSize = 6
     private var spareRenderers: [AVSampleBufferAudioRenderer] = []
     /// Which tracks are heard (muted and unsoloed ones aren't); a track not listed is.
@@ -442,6 +451,10 @@ final class AudioStream: @unchecked Sendable {
                 self.lanes.values.forEach { self.continueWithNewSound($0) }
             } else if let p = self.primed, let new, p.time + self.latency + Self.ahead >= new.end {
                 self.clearPrime()
+            } else if self.primed != nil {
+                // Readied while paused: what's queued stands, and what follows it keeps to the new loop. Its readers
+                // stop at the old loop's end (the sound would too, for good), or run on past the new one's.
+                self.lanes.values.forEach { self.continueWithNewSound($0, pumpNow: false) }
             }
         }
     }
@@ -515,18 +528,6 @@ final class AudioStream: @unchecked Sendable {
         }
     }
 
-    /// Pre-warms idle spare renderers and empty lanes with a 5ms silent buffer so their CoreAudio
-    /// output queues are already initialized if a clip is dragged onto them mid-playback.
-    private func warmIdleRenderers(at start: CMTime) {
-        guard let warmup = Self.makeSilentWarmupBuffer(at: start) else { return }
-        for r in spareRenderers where r.isReadyForMoreMediaData {
-            r.enqueue(warmup)
-        }
-        for lane in lanes.values where lane.tracks.isEmpty && lane.renderer.isReadyForMoreMediaData {
-            lane.renderer.enqueue(warmup)
-        }
-    }
-
     /// Starts the sound at timeline time `t`, heard from host time `host` (the picture starts then too).
     /// `onHostReady` is invoked with the actual `startHost` passed to `synchronizer.setRate(1, ...)` so the
     /// picture player can lock onto the exact same host time even if cold audio decoding pushed `startHost` forward.
@@ -536,6 +537,7 @@ final class AudioStream: @unchecked Sendable {
         // `queue` is still draining or decoding the new start position.
         let gen = syncLock.withLock { state -> UInt64 in
             state.generation &+= 1
+            state.asked = true
             state.playing = false
             state.stretches = []
             state.primedTime = nil
@@ -573,7 +575,6 @@ final class AudioStream: @unchecked Sendable {
                     t.resume()
                 }
                 self.pump()
-                self.warmIdleRenderers(at: start)
                 return
             }
 
@@ -621,7 +622,6 @@ final class AudioStream: @unchecked Sendable {
                 self.timerRunning = true
                 t.resume()
             }
-            self.warmIdleRenderers(at: start)
         }
     }
 
@@ -630,6 +630,7 @@ final class AudioStream: @unchecked Sendable {
         // is busy decoding from the prior playback session.
         syncLock.withLock { state in
             state.generation &+= 1
+            state.asked = false
             state.playing = false
             state.stretches = []
             state.primedTime = nil
@@ -674,6 +675,9 @@ final class AudioStream: @unchecked Sendable {
             self.stretches = []
         }
     }
+
+    /// Not playing, nor about to.
+    var isStopped: Bool { syncLock.withLock { !$0.asked } }
 
     /// The timeline time being heard at host time `host` (nil while stopped), for checking against the picture.
     /// Lock-free with respect to `queue`, so the main thread never stalls on `AVAssetReader` I/O or decoding.
@@ -746,9 +750,14 @@ final class AudioStream: @unchecked Sendable {
         var start = start
         var offset = offset
         if let loop, start >= loop.end - CMTime(seconds: 1 / lane.rate, preferredTimescale: 96000) {
-            // At the loop's end: on round to its start.
-            offset = offset + (loop.end - loop.start)
-            start = loop.start
+            // At the loop's end: on round to its start. From further on (a loop set behind what's playing), round by as
+            // many whole loops as it takes, at once: whole ones, so every track lands in step however far each has got.
+            let length = loop.end - loop.start
+            guard length > .zero else { return nil }
+            let rounds = max(1, ((start - loop.start).seconds / length.seconds + 1e-9).rounded(.down))
+            let back = CMTimeMultiply(length, multiplier: Int32(clamping: Int(rounds)))
+            offset = offset + back
+            start = CMTimeMaximum(loop.start, start - back)
         }
         let end = loop.map { min($0.end, duration) } ?? duration
         guard end > start, let reader = try? AVAssetReader(asset: composition) else { return nil }
@@ -778,6 +787,28 @@ final class AudioStream: @unchecked Sendable {
         return Feed(reader: reader, output: output, offset: offset, from: start, until: end, rate: lane.rate)
     }
 
+    /// A lane whose reader failed gets a new one shortly: soon enough at first that what's queued covers it, then
+    /// less and less often (a damaged file). Never at once, so a reader that always fails can't hold up the rest.
+    private func retryLater(_ lane: Lane) {
+        lane.retryAt = CACurrentMediaTime() + (lane.failures == 0 ? 0.05 : min(4, 0.25 * pow(2, Double(min(lane.failures, 5) - 1))))
+        lane.failures += 1
+    }
+
+    /// Testing: whether the sound's queue answers within `seconds`, and how far ahead of what's heard each track is
+    /// queued. `breakReaders` makes every track's reader give up first.
+    func check(within seconds: Double, breakReaders: Bool = false) -> [UUID: Double]? {
+        let answer = OSAllocatedUnfairLock(initialState: [UUID: Double]())
+        let done = DispatchSemaphore(value: 0)
+        queue.async {
+            let now = self.synchronizer.currentTime()
+            let ahead = self.lanes.compactMapValues { lane in lane.queuedEnd.map { ($0.render - now).seconds } }
+            if breakReaders { for lane in self.lanes.values { lane.feed?.reader.cancelReading() } }
+            answer.withLock { $0 = ahead }
+            done.signal()
+        }
+        return done.wait(timeout: .now() + seconds) == .success ? answer.withLock { $0 } : nil
+    }
+
     /// Keeps every lane topped up to `ahead` of what's being heard (or up to `customLimit` when priming).
     private func pump(until customLimit: CMTime? = nil) {
         guard playing || customLimit != nil else { return }
@@ -794,6 +825,10 @@ final class AudioStream: @unchecked Sendable {
                 lane.queuedEnd = nil
                 join(lane)
                 continue
+            }
+            if playing, let at = lane.retryAt, CACurrentMediaTime() >= at {
+                continueWithNewSound(lane, pumpNow: false)
+                if lane.feed == nil, !lane.tracks.isEmpty { retryLater(lane) }
             }
             while lane.renderer.isReadyForMoreMediaData {
                 if let h = lane.held {
@@ -820,8 +855,23 @@ final class AudioStream: @unchecked Sendable {
                     continue
                 }
                 guard let feed = lane.feed, let end = lane.readEnd, end.render < limit || lane.needsPrime else { break }
-                guard let read = feed.output.copyNextSampleBuffer().flatMap({ Self.cut($0, at: feed.until, rate: feed.rate) }) else {
-                    // This stretch is done: round the loop, or that's the end of this track's sound.
+                let next = feed.output.copyNextSampleBuffer()
+                if next == nil, feed.reader.status == .failed || feed.reader.status == .cancelled {
+                    // Its reader gave up partway, which isn't the end of its sound: another takes over.
+                    let error = feed.reader.error as NSError?
+                    Self.log.error("Sound stopped at \(end.media.seconds, privacy: .public)s (\(error?.domain ?? "no error", privacy: .public) \(error?.code ?? 0, privacy: .public)); trying again")
+                    lane.feed = nil
+                    retryLater(lane)
+                    break
+                }
+                guard let read = next.flatMap({ Self.cut($0, at: feed.until, rate: feed.rate) }) else {
+                    // This stretch is done: round the loop, or that's the end of this track's sound. It counts as read
+                    // to its end even if the track has nothing there, or a loop with none of its sound never gets
+                    // anywhere: round and round here for good, with every track silent.
+                    if loop != nil {
+                        lane.readEnd = (feed.until + feed.offset, feed.until)
+                        lane.needsPrime = false
+                    }
                     lane.feed = loop.flatMap { makeFeed(lane, from: $0.end, offset: feed.offset) }
                     continue
                 }
@@ -831,46 +881,9 @@ final class AudioStream: @unchecked Sendable {
                 let length = CMSampleBufferGetDuration(buffer)
                 guard media.isNumeric, length.isNumeric, let stamped = Self.retimed(buffer, by: feed.offset) else { continue }
                 lane.held = (stamped, media + feed.offset, media, length)
+                lane.failures = 0
             }
         }
-    }
-
-    /// Creates a tiny (256-sample, ~5ms) all-zero 48kHz stereo float32 buffer to pre-warm idle renderers.
-    private static func makeSilentWarmupBuffer(at pts: CMTime) -> CMSampleBuffer? {
-        let frames = 256
-        var asbd = AudioStreamBasicDescription(
-            mSampleRate: 48000,
-            mFormatID: kAudioFormatLinearPCM,
-            mFormatFlags: kAudioFormatFlagIsFloat | kAudioFormatFlagIsPacked,
-            mBytesPerPacket: 8,
-            mFramesPerPacket: 1,
-            mBytesPerFrame: 8,
-            mChannelsPerFrame: 2,
-            mBitsPerChannel: 32,
-            mReserved: 0
-        )
-        var fmt: CMAudioFormatDescription?
-        guard CMAudioFormatDescriptionCreate(allocator: kCFAllocatorDefault, asbd: &asbd,
-                                             layoutSize: 0, layout: nil, magicCookieSize: 0, magicCookie: nil,
-                                             extensions: nil, formatDescriptionOut: &fmt) == noErr,
-              let fmt else { return nil }
-        let byteCount = frames * Int(asbd.mBytesPerFrame)
-        var block: CMBlockBuffer?
-        guard CMBlockBufferCreateWithMemoryBlock(allocator: kCFAllocatorDefault, memoryBlock: nil,
-                                                 blockLength: byteCount, blockAllocator: kCFAllocatorDefault,
-                                                 customBlockSource: nil, offsetToData: 0, dataLength: byteCount,
-                                                 flags: kCMBlockBufferAssureMemoryNowFlag,
-                                                 blockBufferOut: &block) == kCMBlockBufferNoErr,
-              let block,
-              CMBlockBufferFillDataBytes(with: 0, blockBuffer: block, offsetIntoDestination: 0,
-                                         dataLength: byteCount) == kCMBlockBufferNoErr else { return nil }
-        var sample: CMSampleBuffer?
-        guard CMAudioSampleBufferCreateReadyWithPacketDescriptions(allocator: kCFAllocatorDefault,
-                                                                   dataBuffer: block, formatDescription: fmt,
-                                                                   sampleCount: frames, presentationTimeStamp: pts,
-                                                                   packetDescriptions: nil,
-                                                                   sampleBufferOut: &sample) == noErr else { return nil }
-        return sample
     }
 
     /// True when every 32-bit float PCM sample in the buffer is exact digital zero (e.g. empty timeline gaps).
