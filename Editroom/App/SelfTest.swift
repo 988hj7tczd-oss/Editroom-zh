@@ -1216,6 +1216,20 @@ enum SelfTest {
             ok = ok && pass
         }
         await testRecordings()
+        // The playback bar: at every width what's left fits, more goes as it narrows, and at its narrowest the time, Play
+        // and Full Screen still have room.
+        do {
+            var pass = true, last = 0
+            for w in stride(from: 1000.0, through: 288, by: -1) {
+                let out = TransportFit.hidden(width: w, time: 140, total: 100, zoom: 50, scopes: true)
+                pass = pass && TransportFit.needed(without: out, time: 140, total: 100, zoom: 50) <= w && out.count >= last
+                    && out == Set(TransportFit.Part.allCases.prefix(out.count))
+                last = out.count
+            }
+            pass = pass && last == 7 && TransportFit.hidden(width: 1000, time: 140, total: 100, zoom: 50, scopes: true).isEmpty
+            log("PLAYBACK BAR \(pass ? "OK" : "FAIL")")
+            ok = ok && pass
+        }
         // A new tab is laid out before it's first drawn: once the timeline reports its size, nothing moves.
         func testNewTabStill() {
             var pass = true
