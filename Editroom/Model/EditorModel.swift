@@ -176,6 +176,10 @@ final class EditorModel: ObservableObject {
     @Published var loop = UserDefaults.standard.bool(forKey: "loopPlayback") {
         didSet { UserDefaults.standard.set(loop, forKey: "loopPlayback") }
     }
+    /// How fast the edit plays in the viewer, for watching only: clips and exports are as they are. Each project opens
+    /// at normal speed.
+    @Published private(set) var playbackSpeed: Float = 1
+    static let playbackSpeeds: [Float] = [0.5, 1, 1.25, 1.5, 2]
     /// Only the viewer is shown, full screen.
     @Published private(set) var viewerOnly = false
     @Published private(set) var importCount = 0
@@ -1294,6 +1298,19 @@ final class EditorModel: ObservableObject {
         guard project.inPoint != nil || project.outPoint != nil else { return }
         mutate { p in p.inPoint = nil; p.outPoint = nil }
     }
+
+    func setPlaybackSpeed(_ speed: Float) {
+        guard speed != playbackSpeed, Self.playbackSpeeds.contains(speed) else { return }
+        playbackSpeed = speed
+        // Playing, it carries on from here at the new speed.
+        guard isPlaying, !startOnTick else { return engine.setPlaybackRate(speed) }
+        let at = engine.currentTime
+        engine.pause()
+        engine.setPlaybackRate(speed)
+        engine.play(from: at)
+    }
+
+    static func speedLabel(_ s: Float) -> String { String(format: "%g×", s) }
 
     func togglePlay() {
         isPlaying ? pause() : play()
@@ -3464,6 +3481,7 @@ final class EditorModel: ObservableObject {
         needsRestore = false
         projectsLoaded += 1
         if isPlaying { pause() }
+        setPlaybackSpeed(1)
         commitLive()
         undoStack.removeAll()
         redoStack.removeAll()

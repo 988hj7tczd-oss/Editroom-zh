@@ -392,7 +392,8 @@ struct TransportBar: View {
 
     var body: some View {
         let fps = model.project.fps
-        let hidden = TransportFit.hidden(width: width - 32, time: timeWidth, total: totalWidth, zoom: zoomWidth, scopes: !model.viewerOnly)
+        let hidden = TransportFit.hidden(width: width - 32, time: timeWidth, total: totalWidth, zoom: zoomWidth, scopes: !model.viewerOnly,
+                                         speed: model.playbackSpeed != 1)
         let total = Text("/ " + Timecode.string(model.project.duration, fps: fps))
             .font(Theme.mono(11.5, .regular))
             .foregroundStyle(Theme.textFaint)
@@ -421,6 +422,19 @@ struct TransportBar: View {
                 }
             }
             HStack(alignment: .center, spacing: 10) {
+                // Only at another speed than normal, so it isn't forgotten.
+                if model.playbackSpeed != 1, !hidden.contains(.speed) {
+                    Button { model.setPlaybackSpeed(1) } label: {
+                        Text(EditorModel.speedLabel(model.playbackSpeed))
+                            .font(.system(size: 11.5, weight: .medium))
+                            .foregroundStyle(Theme.text)
+                            .frame(width: TransportFit.speedWidth, height: 24)
+                            .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Theme.field))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help("Playback Speed: click for normal speed")
+                }
                 if !hidden.contains(.loop) {
                     IconButton(symbol: "repeat", active: model.loop, size: 28, help: "Loop Playback (L)") { model.loop.toggle() }
                 }
@@ -476,13 +490,15 @@ struct TransportBar: View {
 /// What the playback bar leaves out when it's narrow, so nothing runs into anything else. The time, Play and Full Screen
 /// always stay; everything that goes is on a key or in the View menu too, apart from the meters, the total and the zoom.
 enum TransportFit {
-    enum Part: CaseIterable { case total, scopes, meters, edits, loop, zoom, frames }
+    enum Part: CaseIterable { case total, scopes, meters, edits, loop, zoom, frames, speed }
     /// The least space between the three groups.
     static let gap: CGFloat = 12
+    static let speedWidth: CGFloat = 44
 
     /// The first to go is the first in `Part`, and each only when what's left still doesn't fit.
-    static func hidden(width: CGFloat, time: CGFloat, total: CGFloat, zoom: CGFloat, scopes: Bool) -> Set<Part> {
+    static func hidden(width: CGFloat, time: CGFloat, total: CGFloat, zoom: CGFloat, scopes: Bool, speed: Bool = false) -> Set<Part> {
         var out: Set<Part> = scopes ? [] : [.scopes]
+        if !speed { out.insert(.speed) }
         for part in Part.allCases {
             if needed(without: out, time: time, total: total, zoom: zoom) <= width { break }
             out.insert(part)
@@ -495,6 +511,7 @@ enum TransportFit {
         let middle: CGFloat = 66 + (out.contains(.frames) ? 0 : 72) + (out.contains(.edits) ? 0 : 72)
         let right: CGFloat = 28 + (out.contains(.loop) ? 0 : 38) + (out.contains(.scopes) ? 0 : 38)
             + (out.contains(.meters) ? 0 : 28) + (out.contains(.zoom) ? 0 : 10 + zoom)
+            + (out.contains(.speed) ? 0 : 10 + speedWidth)
         return left + middle + right + gap * 2
     }
 }
