@@ -1131,6 +1131,32 @@ enum SelfTest {
             ok = ok && pass
         }
         testSpeedPitch()
+        // A new tab is laid out before it's first drawn: once the timeline reports its size, nothing moves.
+        func testNewTabStill() {
+            var pass = true
+            for loaded in [false, true] {
+                for size in [CGSize(width: 1500, height: 360), CGSize(width: 1100, height: 240), CGSize(width: 2200, height: 620)] {
+                    let front = EditorModel(), tab = EditorModel()
+                    front.timelineSized(size)
+                    if loaded { tab.load(project, url: nil) }
+                    tab.takeTimelineSize(from: front)
+                    func now() -> [CGFloat] { [tab.view.pps, tab.view.scrollX, tab.view.scrollY, tab.view.rowHeight, tab.view.viewWidth, tab.view.viewHeight] }
+                    let first = now()
+                    tab.timelineSized(.zero)
+                    tab.timelineSized(size)
+                    // The same as a tab that only learns its size once it's on screen.
+                    let plain = EditorModel()
+                    if loaded { plain.load(project, url: nil) }
+                    plain.timelineSized(size)
+                    let same = first == now() && plain.view.scrollY == tab.view.scrollY && plain.view.rowHeight == tab.view.rowHeight && plain.view.pps == tab.view.pps
+                    if !same { log("NEW TAB moved at \(size): \(first) -> \(now())") }
+                    pass = pass && same
+                }
+            }
+            log("NEW TAB STILL \(pass ? "OK" : "FAIL")")
+            ok = ok && pass
+        }
+        testNewTabStill()
         // Zoom/scroll limits: whatever is asked for, the state must stay inside the bars and be stable.
         func testViewLimits() {
             let m = EditorModel()

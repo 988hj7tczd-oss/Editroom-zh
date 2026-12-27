@@ -210,20 +210,7 @@ final class TimelineCanvas: NSView {
 
     override func setFrameSize(_ newSize: NSSize) {
         super.setFrameSize(newSize)
-        let state = view
-        DispatchQueue.main.async {
-            if state.viewWidth != newSize.width { state.viewWidth = newSize.width }
-            if state.viewHeight != newSize.height { state.viewHeight = newSize.height }
-            if state.needsInitialCentering, newSize.height > 0 {
-                state.needsInitialCentering = false
-                self.model.fitRows()
-            }
-            if state.needsInitialFit, newSize.width > 80 {
-                state.needsInitialFit = false
-                if self.model.project.duration > 0 { self.model.zoomToFit() }
-            }
-            self.model.clampView()
-        }
+        DispatchQueue.main.async { self.model.timelineSized(self.bounds.size) }
         skimView.frame.size = CGSize(width: SkimLineView.width, height: newSize.height)
         skimView.needsDisplay = true
         playheadView.frame.size = CGSize(width: PlayheadView.width, height: newSize.height)

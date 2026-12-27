@@ -1591,6 +1591,29 @@ final class EditorModel: ObservableObject {
 
     func clampView() { setView() }
 
+    /// The timeline's size on screen: the first time it's known, the rows (and a project just opened) are fitted to it.
+    func timelineSized(_ size: CGSize) {
+        guard size.width > 0, size.height > 0 else { return }
+        if view.viewWidth != size.width { view.viewWidth = size.width }
+        if view.viewHeight != size.height { view.viewHeight = size.height }
+        if view.needsInitialCentering {
+            view.needsInitialCentering = false
+            fitRows()
+        }
+        if view.needsInitialFit, size.width > 80 {
+            view.needsInitialFit = false
+            if project.duration > 0 { zoomToFit() }
+        }
+        clampView()
+    }
+
+    /// Coming to the front in place of `other`: the timeline is the same size, so it's laid out before it's first
+    /// drawn, rather than drawn and then moved.
+    func takeTimelineSize(from other: EditorModel) {
+        guard !other.view.needsInitialCentering else { return }
+        timelineSized(CGSize(width: other.view.viewWidth, height: other.view.viewHeight))
+    }
+
     private var lastRowsAbove: CGFloat = 0
 
     /// Zooms around the playhead: it keeps its place on screen, or is brought to the centre if it was off screen.
