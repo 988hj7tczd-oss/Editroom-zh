@@ -465,6 +465,38 @@ enum SelfTest {
             && luma[279] < 32 && abs(luma[280] - luma[274]) < 8
     }
 
+    /// A 2-second sound file with one recording per tone.
+    private static func writeTones(_ tones: [Double], to url: URL) -> Bool {
+        try? FileManager.default.removeItem(at: url)
+        let rate = 48000, count = rate * 2
+        var asbd = AudioStreamBasicDescription(mSampleRate: Double(rate), mFormatID: kAudioFormatLinearPCM,
+                                               mFormatFlags: kAudioFormatFlagIsSignedInteger | kAudioFormatFlagIsPacked,
+                                               mBytesPerPacket: 2, mFramesPerPacket: 1, mBytesPerFrame: 2, mChannelsPerFrame: 1, mBitsPerChannel: 16, mReserved: 0)
+        var format: CMAudioFormatDescription?
+        CMAudioFormatDescriptionCreate(allocator: nil, asbd: &asbd, layoutSize: 0, layout: nil, magicCookieSize: 0, magicCookie: nil, extensions: nil, formatDescriptionOut: &format)
+        guard let format, let writer = try? AVAssetWriter(outputURL: url, fileType: .mov) else { return false }
+        let inputs = tones.map { _ in AVAssetWriterInput(mediaType: .audio, outputSettings: nil, sourceFormatHint: format) }
+        for i in inputs { writer.add(i) }
+        guard writer.startWriting() else { return false }
+        writer.startSession(atSourceTime: .zero)
+        for (input, tone) in zip(inputs, tones) {
+            let samples = (0..<count).map { Int16(12000 * sin(2 * .pi * tone * Double($0) / Double(rate))) }
+            var block: CMBlockBuffer?, buffer: CMSampleBuffer?
+            CMBlockBufferCreateWithMemoryBlock(allocator: nil, memoryBlock: nil, blockLength: count * 2, blockAllocator: nil, customBlockSource: nil,
+                                               offsetToData: 0, dataLength: count * 2, flags: kCMBlockBufferAssureMemoryNowFlag, blockBufferOut: &block)
+            guard let block else { return false }
+            CMBlockBufferReplaceDataBytes(with: samples, blockBuffer: block, offsetIntoDestination: 0, dataLength: count * 2)
+            CMAudioSampleBufferCreateReadyWithPacketDescriptions(allocator: nil, dataBuffer: block, formatDescription: format, sampleCount: count,
+                                                                 presentationTimeStamp: .zero, packetDescriptions: nil, sampleBufferOut: &buffer)
+            guard let buffer, input.append(buffer) else { return false }
+            input.markAsFinished()
+        }
+        let done = DispatchSemaphore(value: 0)
+        writer.finishWriting { done.signal() }
+        done.wait()
+        return writer.status == .completed
+    }
+
     /// A screen recording holds a picture across a long pause and a cache page boundary.
     /// At a cut, forward and reverse playback select opposite sides of the boundary.
     private static func checkScrubTiming(_ out: URL) async -> Bool {
@@ -1131,6 +1163,59 @@ enum SelfTest {
             ok = ok && pass
         }
         testSpeedPitch()
+        // A file with several recordings: each clip plays the one picked for it, forwards and backwards.
+        func testRecordings() async {
+            let url = outDir.appendingPathComponent("recordings.mov")
+            let tones = [300.0, 700, 1500]
+            guard Self.writeTones(tones, to: url), let file = await media.importFile(url), let rt = media.runtimes[file.id] else {
+                log("RECORDINGS FAIL (no file)"); ok = false; return
+            }
+            func heard(_ change: (inout Clip) -> Void) async -> Double {
+                var p = Project()
+                p.assets = [file]
+                var c = Clip(trackID: p.audioTracks[0].id, kind: .audio, assetID: file.id, start: 0, duration: 1.5, sourceStart: 0.2)
+                change(&c)
+                p.clips = [c]
+                await media.prepareReversedAudio(for: p)
+                guard let built = CompositionBuilder.build(project: p, media: media, renderSize: CGSize(width: 16, height: 16), includeVideo: false, includeAudio: true),
+                      let track = built.composition.tracks(withMediaType: .audio).first(where: { !$0.segments.isEmpty }),
+                      let reader = try? AVAssetReader(asset: built.composition) else { return 0 }
+                let out = AVAssetReaderTrackOutput(track: track, outputSettings: [
+                    AVFormatIDKey: kAudioFormatLinearPCM, AVSampleRateKey: 48000, AVNumberOfChannelsKey: 1,
+                    AVLinearPCMBitDepthKey: 16, AVLinearPCMIsFloatKey: false, AVLinearPCMIsBigEndianKey: false, AVLinearPCMIsNonInterleaved: false])
+                reader.add(out)
+                guard reader.startReading() else { return 0 }
+                var s: [Int16] = []
+                while let b = out.copyNextSampleBuffer(), let block = CMSampleBufferGetDataBuffer(b) {
+                    var part = [Int16](repeating: 0, count: CMBlockBufferGetDataLength(block) / 2)
+                    CMBlockBufferCopyDataBytes(block, atOffset: 0, dataLength: part.count * 2, destination: &part)
+                    s += part
+                }
+                guard s.count > 48000 else { return 0 }
+                let middle = Array(s[12000..<36000])
+                return Double(zip(middle, middle.dropFirst()).filter { $0 < 0 && $1 >= 0 }.count) * 2
+            }
+            var got: [Double] = []
+            for n in [nil, 1, 2, 9] as [Int?] { got.append(await heard { $0.recording = n }) }
+            for n in [nil, 2] as [Int?] { got.append(await heard { $0.recording = n; $0.reversed = true }) }
+            let want = [300.0, 700, 1500, 300, 300, 1500]
+            let right = zip(got, want).allSatisfy { abs($0 - $1) < 12 }
+            // Its own waveform, transcript and saved files, and a project that never picked one is as it was.
+            var one = Clip(trackID: UUID(), kind: .audio, assetID: file.id, start: 0, duration: 1); let plain = one
+            one.recording = 1
+            _ = media.waveform(one)
+            for _ in 0..<60 where media.waveform(one) == nil { try? await Task.sleep(nanoseconds: 50_000_000) }
+            let apart = media.waveform(one) != nil && media.soundURL(one) != media.soundURL(plain) && media.soundURL(plain) == rt.asset.url
+                && ReverseAudio.cacheName(for: media.soundURL(one)!) == ReverseAudio.cacheName(for: rt.asset.url) + "-r1"
+            let back = (try? JSONDecoder().decode(Clip.self, from: JSONEncoder().encode(one)))?.recording == 1
+            // Closing the file lets all of them go.
+            let other = one.soundID!
+            media.forget(file.id)
+            let pass = rt.recordings.count == 3 && right && apart && back && media.runtimes[other] == nil
+            log("RECORDINGS \(pass ? "OK" : "FAIL") count=\(rt.recordings.count) heard=\(got) apart=\(apart) saved=\(back)")
+            ok = ok && pass
+        }
+        await testRecordings()
         // A new tab is laid out before it's first drawn: once the timeline reports its size, nothing moves.
         func testNewTabStill() {
             var pass = true
@@ -4392,7 +4477,7 @@ enum SelfTest {
                 var ta = Clip(trackID: sa1, kind: .audio, assetID: talk.id, start: 0, duration: 10); ta.linkID = link
                 var broll = Clip(trackID: sv1, kind: .video, assetID: a.id, start: 10, duration: 3); broll.linkID = UUID()
                 sp.clips = [tv, ta, broll]
-                let cutPlan = LocalSpeech.plan(project: sp, only: nil) { $0 == talk.id ? said : Transcript(words: [], language: "") }
+                let cutPlan = LocalSpeech.plan(project: sp, only: nil) { $0.assetID == talk.id ? said : Transcript(words: [], language: "") }
                 var sq = cutPlan.plan?.base ?? sp
                 for task in cutPlan.plan?.tasks ?? [] { task.edit.apply(&sq, 1) }
                 let vids = sq.clips.filter { $0.trackID == sv1 }.sorted { $0.start < $1.start }
@@ -4532,7 +4617,7 @@ enum SelfTest {
             let said: [(String, Double, Double)] = [("hello", 0.2, 0.5), ("so", 1.1, 1.3), ("here's", 1.35, 1.6), ("the", 1.62, 1.7),
                                                     ("thing.", 1.72, 2.0), ("we", 2.8, 2.95), ("made", 3.0, 3.3), ("it", 3.35, 3.5), ("again", 4.5, 4.8)]
             let script = Transcript(words: said.map { Transcript.Word(start: $0.1, end: $0.2, text: $0.0) }, language: "en")
-            let heard: (MediaAsset) -> Transcript? = { _ in script }
+            let heard: (Clip) -> Transcript? = { _ in script }
             // Captioning the video means its sound.
             let targets = p.captionTargets([cv.id])
             let picksSound = targets == [ca.id]

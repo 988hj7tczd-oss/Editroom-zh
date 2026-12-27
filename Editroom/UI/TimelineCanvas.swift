@@ -1721,7 +1721,7 @@ final class TimelineCanvas: NSView {
                 q.clips[i] = c
             }
         }
-        return CaptionLayout.blocks(q) { model.media.transcript($0.id) }
+        return CaptionLayout.blocks(q) { model.media.transcript($0) }
     }
 
     private func drawCaptions(_ ctx: CGContext, lane: CGRect, dim: Bool) {
@@ -2030,6 +2030,9 @@ final class TimelineCanvas: NSView {
                 default: return asset?.name ?? "Missing"
                 }
             }()
+            if c.kind == .audio, let file = c.assetID.flatMap({ model.media.runtimes[$0] }), file.recordings.count > 1 {
+                label += "  ·  " + file.recordingName(file.recording(of: c))
+            }
             if c.isFreeze { label += "   Freeze" } else if abs(c.speed - 1) > 0.001 { label += "   \(Int((c.speed * 100).rounded()))%" }
             if c.isReversed { label += "   Reversed" }
             if c.kind == .audio, abs(c.gainDB) > 0.05 { label += "   " + formatDB(c.gainDB) }

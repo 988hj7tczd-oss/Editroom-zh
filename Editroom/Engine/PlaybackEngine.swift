@@ -134,7 +134,7 @@ final class PlaybackEngine {
                 var needsSpectral = false
                 for c in tClips {
                     if abs(c.speed - 1) > 1e-6 || c.isRamped { needsSpectral = true }
-                    guard let asset = c.assetID, let rate = media.runtimes[asset]?.audioRate, rate > 0 else { continue }
+                    guard let sound = media.soundID(c), let rate = media.runtimes[sound]?.audioRate, rate > 0 else { continue }
                     lengths[rate, default: 0] += c.duration
                 }
                 let rate = lengths.max { $0.value < $1.value }.map(\.key).flatMap { (8000...192_000).contains($0) ? $0 : nil } ?? 48000
@@ -258,7 +258,7 @@ final class PlaybackEngine {
             // An equalizer is heard without reading the sound again.
             c.eq = nil
             h.combine(c)
-            if let id = c.assetID, let rt = media.runtimes[id] {
+            if let id = media.soundID(c), let rt = media.runtimes[id] {
                 h.combine(ObjectIdentifier(rt))
                 h.combine(rt.reversedAudio != nil)
                 h.combine(rt.enhancedAudio != nil)
@@ -299,7 +299,7 @@ final class PlaybackEngine {
         }
         for c in clips {
             h.combine(c)
-            if let id = c.assetID, let rt = media.runtimes[id] {
+            if let id = media.soundID(c), let rt = media.runtimes[id] {
                 h.combine(ObjectIdentifier(rt))
                 h.combine(rt.reversedAudio != nil)
                 h.combine(rt.enhancedAudio != nil)
@@ -342,7 +342,7 @@ final class PlaybackEngine {
             for c in project.captionedClips {
                 h.combine(c.id); h.combine(c.start); h.combine(c.duration); h.combine(c.sourceStart)
                 h.combine(c.speed); h.combine(c.ramp); h.combine(c.reversed)
-                if let id = c.assetID, let tr = media.transcript(id) {
+                if let tr = media.transcript(c) {
                     h.combine(tr.words.count)
                     h.combine(tr.language)
                 }

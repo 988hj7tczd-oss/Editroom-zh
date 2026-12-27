@@ -2400,18 +2400,23 @@ final class EditorModel: ObservableObject {
         h.combine(project.captionFixes)
         h.combine(transcriptVersion)
         // Which of their files have loaded: a project just opened has none yet, and its captions come in as they do.
-        for c in project.captionedClips { h.combine(c.assetID.map { media.soundURL($0) != nil } ?? false) }
+        for c in project.captionedClips { h.combine(media.soundURL(c)) }
         let key = h.finalize()
         if let c = captionCache, c.key == key { return c.blocks }
-        let blocks = CaptionLayout.blocks(project) { media.transcript($0.id) }
+        let blocks = CaptionLayout.blocks(project) { media.transcript($0) }
         captionCache = (key, blocks)
+        // A recording past the first is heard once something captioned plays it.
+        for c in project.captionedClips where c.recording != nil {
+            guard let url = media.soundURL(c), Transcripts.shared.state(for: url) == nil else { continue }
+            DispatchQueue.main.async { Transcripts.shared.make(url, soon: true) }
+        }
         return blocks
     }
 
     /// Clips that will have captions once what's said in them has been heard.
     var captionsWaiting: Bool {
         project.captionedClips.contains { c in
-            guard let id = c.assetID, let url = media.soundURL(id) else { return false }
+            guard let url = media.soundURL(c) else { return false }
             let state = Transcripts.shared.state(for: url)
             return state == .waiting || state == .working
         }
@@ -2430,7 +2435,7 @@ final class EditorModel: ObservableObject {
         let targets = project.unlocked(everything && !talking.isEmpty ? talking : project.captionTargets(picked))
         guard !targets.isEmpty else { return 0 }
         for c in project.clips where targets.contains(c.id) {
-            if let id = c.assetID, let url = media.soundURL(id) { Transcripts.shared.make(url, soon: true) }
+            if let url = media.soundURL(c) { Transcripts.shared.make(url, soon: true) }
         }
         mutate { $0.addCaptions(targets) }
         return targets.count
@@ -2482,7 +2487,7 @@ final class EditorModel: ObservableObject {
         Task { @MainActor [weak self] in
             guard let self else { return }
             for c in clips {
-                guard let id = c.assetID, let url = self.media.soundURL(id) else { return }
+                guard let url = self.media.soundURL(c) else { return }
                 guard let heard = await Transcripts.shared.ready(url) else { return }
                 let lo = c.sourceStart, hi = c.sourceStart + c.sourceLength
                 if heard.words.contains(where: { $0.end > lo && $0.start < hi }) { return }
@@ -3202,6 +3207,13 @@ final class EditorModel: ObservableObject {
     var canDeleteSelected: Bool { !selection.isEmpty || !mediaSelection.isEmpty || !folderSelection.isEmpty || !incomingSelection.isEmpty || !captionSelection.isEmpty }
     /// Picked clips with sound to caption (or captions to remove).
     var canCaption: Bool { Transcripts.available && !project.captionTargets(selection).isEmpty }
+
+    /// Which of its file's recordings these sound clips play (Recording, in Playback).
+    func setRecording(_ n: Int, for ids: Set<UUID>) {
+        mutate { p in
+            for i in p.clips.indices where ids.contains(p.clips[i].id) && p.clips[i].kind == .audio { p.clips[i].recording = n == 0 ? nil : n }
+        }
+    }
 
     /// The Playback section back as it was: 100% with no ramp, and these clips' volume at 0 dB.
     func resetPlayback(volume: Set<UUID>) {
