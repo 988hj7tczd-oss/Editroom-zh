@@ -443,6 +443,41 @@ enum SelfTest {
         return writer.status == .completed
     }
 
+    /// Looping can reuse a full-frame buffer for a nearly matching clip. Its narrow
+    /// margins must show the lower track or black, never the previous picture.
+    private static func checkFittedEdges() -> Bool {
+        let canvas = CGSize(width: 1280, height: 720)
+        let frame = CGRect(origin: .zero, size: canvas)
+        let top = RenderLayer(clip: Clip(trackID: UUID(), kind: .video, start: 0, duration: 1), source: .track(1, .up))
+        let lower = RenderLayer(clip: Clip(trackID: UUID(), kind: .video, start: 0, duration: 1), source: .track(2, .up))
+        let blue = CIImage(color: CIColor(red: 0, green: 0, blue: 1)).cropped(to: frame)
+        let range = CMTimeRange(start: .zero, duration: CMTime(value: 1, timescale: 1))
+        func check(_ size: CGSize, overBlue: Bool, edges: [CGPoint]) -> Bool {
+            let instruction = TimelineInstruction(timeRange: range, layers: overBlue ? [lower, top] : [top],
+                                                  trackIDs: [], canvas: canvas)
+            let white = CIImage(color: .white).cropped(to: CGRect(origin: .zero, size: size))
+            var readLower = false
+            let image = TimelineCompositor.compose(instruction, at: 0, output: canvas) { index, _ in
+                if overBlue && index == 0 { readLower = true; return blue }
+                return white
+            }
+            guard image.extent == frame, readLower == (overBlue && !edges.isEmpty) else { return false }
+            func pixel(_ point: CGPoint) -> [UInt8] {
+                var rgba = [UInt8](repeating: 255, count: 4)
+                TimelineCompositor.context.render(image, toBitmap: &rgba, rowBytes: 4,
+                    bounds: CGRect(origin: point, size: CGSize(width: 1, height: 1)), format: .RGBA8, colorSpace: nil)
+                return rgba
+            }
+            let margin: [UInt8] = [0, 0, overBlue ? 255 : 0, 255]
+            return pixel(CGPoint(x: 640, y: 360)) == [255, 255, 255, 255] && edges.allSatisfy { pixel($0) == margin }
+        }
+        let wide = CGSize(width: 1282, height: 718)
+        let rows = [CGPoint(x: 640, y: 0), CGPoint(x: 640, y: 719)]
+        return check(wide, overBlue: false, edges: rows) && check(wide, overBlue: true, edges: rows)
+            && check(CGSize(width: 1276, height: 720), overBlue: true, edges: [CGPoint(x: 0, y: 360), CGPoint(x: 1279, y: 360)])
+            && check(canvas, overBlue: true, edges: [])
+    }
+
     /// #68: saved 29.97 cuts could select the incoming clip a tick before its track
     /// started. Check the exported picture, including a real one-frame gap and audio
     /// that ends on the same edit as the last video clip.
@@ -5075,6 +5110,9 @@ enum SelfTest {
         }
         testLogLook()
         ok = captionStyle() && ok
+        let edgesOK = checkFittedEdges()
+        log("FITTED EDGES \(edgesOK ? "OK" : "FAIL")")
+        ok = edgesOK && ok
         let cutsOK = await checkFractionalCuts(outDir, media: media, audio: video)
         log("FRACTIONAL CUTS \(cutsOK ? "OK" : "FAIL")")
         ok = cutsOK && ok
