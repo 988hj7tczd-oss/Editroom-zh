@@ -8776,6 +8776,149 @@
           }
         }
       }
+    },
+    "Recording choices aren't included: pick them again in the other app": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不会包含录音选择，请在目标应用中重新选择"
+          }
+        }
+      }
+    },
+    "Join Clips": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合并片段"
+          }
+        }
+      }
+    },
+    "Playback Speed": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放速度"
+          }
+        }
+      }
+    },
+    "1× (Normal)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1×（正常）"
+          }
+        }
+      }
+    },
+    "HEVC · HDR (HLG, 10-bit)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HEVC · HDR（HLG，10 位）"
+          }
+        }
+      }
+    },
+    "HEVC · HDR (HLG)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HEVC · HDR（HLG）"
+          }
+        }
+      }
+    },
+    "SDR (Rec. 709)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SDR（Rec. 709）"
+          }
+        }
+      }
+    },
+    "HDR (HLG)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HDR（HLG）"
+          }
+        }
+      }
+    },
+    "Recording": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录音轨"
+          }
+        }
+      }
+    },
+    "Which of the file's recordings this clip plays": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择此片段播放文件中的哪一条录音轨"
+          }
+        }
+      }
+    },
+    "Playback Speed: click for normal speed": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放速度：点击恢复正常速度"
+          }
+        }
+      }
+    },
+    " (mono)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "（单声道）"
+          }
+        }
+      }
+    },
+    " (stereo)": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "（立体声）"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

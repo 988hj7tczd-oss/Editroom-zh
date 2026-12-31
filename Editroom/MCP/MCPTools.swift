@@ -81,7 +81,7 @@ enum MCPTools {
                  required: ["asset_id"]),
             tool("add_title", "Add title", "Adds a text title, typed in. What's underneath on that track is overwritten; the result lists any clips that were.", ["text": str("The words."), "start": num("Default 0."), "duration": num("Default 3."), "track": str("A video track (default: one that's free there, above V1).")], required: ["text"]),
             tool("move_clip", "Move clip", "Moves a clip (and anything linked to it) in time, and optionally to another track of the same kind. What's underneath on that track is overwritten; the result lists any clips that were.", ["clip_id": str("A clip's id."), "start": num("New start."), "track": str("Optional new track.")], required: ["clip_id", "start"]),
-            tool("trim_clip", "Trim clip", "Moves a clip's start and/or end edge on the timeline (and its linked clip's). The source moves with the start edge. An edge pulled out over another clip overwrites it; the result lists any clips that were.", ["clip_id": str("A clip's id."), "start": num("New start edge."), "end": num("New end edge.")], required: ["clip_id"]),
+            tool("trim_clip", "Trim clip", "Moves a clip's start and/or end edge on the timeline (and its linked clip's). The source moves with the start edge. An edge pulled out over another clip overwrites it; the result lists any clips that were. With ripple, every track moves instead of being overwritten: a longer clip pushes everything after it later, a shorter one closes the gap, and all tracks stay in sync.", ["clip_id": str("A clip's id."), "start": num("New start edge."), "end": num("New end edge."), "ripple": ["type": "boolean", "description": "Move everything after the clip on every unlocked track by as much (default false). Pulling start earlier keeps the clip where it starts and adds the time after it. Clips already playing at that point, like music, aren't cut when it gets longer."]], required: ["clip_id"]),
             tool("set_speed", "Set speed", "Speeds a clip (and its linked sound) up or slows it down, keeping the same part of the file: 4 plays four times as fast and a quarter as long (a timelapse), 0.5 is slow motion. Clips after it on the track move to stay butted up.",
                  ["clip_id": str("A clip's id."), "speed": num("0.05...100; 1 is normal.")], required: ["clip_id", "speed"]),
             tool("set_speed_ramp", "Set speed ramp", "A speed ramp on a clip (and its linked sound): it plays at `around` speed, eases into `speed` for the part of the file from `from` to `to`, then eases back. For a slow-motion moment (speed 0.25, around 1), fast-normal-fast B-roll (speed 1, around 4), or ramping into a cut (`to` left out, `speed` 4: it eases up toward the clip's end). Times are seconds in the file, like source_start. The clip's length changes; clips after it on the track move to stay butted up. remove: true takes a clip's ramp away.",
@@ -124,6 +124,9 @@ enum MCPTools {
             tool("remove_range", "Remove a stretch of time", "Takes the time from start to end out of the sequence and closes the gap on every track (or only the tracks given), so everything after it moves up together and stays in sync, as Ripple Trim does. Clips crossing start or end are cut there. Locked tracks are left alone.",
                  ["start": num("Where the stretch starts, in seconds."), "end": num("Where it ends."),
                   "tracks": ["type": "array", "items": ["type": "string"], "description": "Only these tracks (V1, A1…). Default: every track."]], required: ["start", "end"]),
+            tool("insert_gap", "Insert a gap", "Opens empty time at a point on every track (or only the tracks given), the reverse of remove_range: everything after it moves later together and stays in sync. Clips crossing the point are cut there; the result lists them. To make one clip longer, use trim_clip with ripple.",
+                 ["at": num("Where the gap starts, in seconds."), "duration": num("How long it is, in seconds."),
+                  "tracks": ["type": "array", "items": ["type": "string"], "description": "Only these tracks (V1, A1…). Default: every track."]], required: ["at", "duration"]),
             tool("set_grade", "Color", "The Color effect (look, exposure, contrast, saturation, temperature, wheels) for video and photo clips; titles and solids have their own color. Leave out what shouldn't change.",
                  ["clip_ids": ["type": "array", "items": ["type": "string"]], "look": str("A look from list_looks, a .cube file path, or \"none\"."),
                   "look_intensity": num("0...1."), "exposure": num("Stops, -2...2."), "contrast": num("-50...50."), "saturation": num("-100...100."),
@@ -385,6 +388,11 @@ enum MCPTools {
                 newEnd = p.snapFrame(min(latest, e))
             }
             guard newEnd - newStart >= 1 / p.fps else { throw MCPToolError("That would leave the clip with no length.") }
+            if args["ripple"] as? Bool == true, newStart != c.start || newEnd != c.end {
+                guard ids.contains(c.id) else { throw MCPToolError("That clip's track is locked.") }
+                try await perform([.change(c.id, "Ripple Trim") { $0.rippleTrim(c, ids: Set(ids), start: newStart, end: newEnd) }], model, who, draft)
+                return json(clipsJSON(ids, now()))
+            }
             if newStart != c.start { edits.append(.trimHead(ids, from: c.start, to: newStart)) }
             if newEnd != c.end { edits.append(.trimTail(ids, from: c.end, to: newEnd)) }
             guard !edits.isEmpty else { return json(clipsJSON(ids, p)) }
@@ -417,14 +425,14 @@ enum MCPTools {
             if args["edit"] != nil, p.captions == nil, targets.isEmpty { throw MCPToolError("There are no captions to edit.") }
             // What's said in them, heard first, so the captions are there when this returns.
             for c in p.clips where targets.contains(c.id) {
-                if let id = c.assetID, let url = model.media.soundURL(id) { _ = await Transcripts.shared.ready(url) }
+                if let url = model.media.soundURL(c) { _ = await Transcripts.shared.ready(url) }
             }
             // Captions to fix, found on the captions as they'll be once these clips are captioned and look as asked.
             let restyle = try captionStyleChange(args)
             var after = p
             after.addCaptions(targets)
             if after.captions != nil { restyle(&after.captions!.style) }
-            let shown = CaptionLayout.blocks(after) { model.media.transcript($0.id) }
+            let shown = CaptionLayout.blocks(after) { model.media.transcript($0) }
             var fixes: [(CaptionBlock, String)] = []
             for e in args["edit"] as? [[String: Any]] ?? [] {
                 guard let at = double(e["at"]), let text = e["text"] as? String else {
@@ -497,15 +505,18 @@ enum MCPTools {
         case "remove_range":
             let a = p.snapFrame(try numArg(args, "start")), b = p.snapFrame(try numArg(args, "end"))
             guard a >= 0, b > a + 0.5 / p.fps else { throw MCPToolError("end has to be after start (and start 0 or more).") }
-            let tracks: Set<UUID>
-            if let names = args["tracks"] as? [String], !names.isEmpty {
-                tracks = Set(try names.map { try trackArg($0, p, kind: $0.uppercased().hasPrefix("A") ? .audio : .video) })
-            } else {
-                tracks = Set((p.videoTracks + p.audioTracks).filter { !$0.locked }.map(\.id))
-            }
-            guard !tracks.isEmpty else { throw MCPToolError("Every track is locked.") }
+            let tracks = try rippleTracks(args, p)
             try await perform([.change(nil, "Ripple Delete") { $0.rippleRemove(from: a, to: b, tracks: tracks) }], model, who, draft)
             return text("Took \(round3(b - a))s out (\(round3(a))–\(round3(b))s) on \(tracks.count) track\(tracks.count == 1 ? "" : "s"); everything after it moved up.")
+
+        case "insert_gap":
+            let at = p.snapFrame(try numArg(args, "at")), gap = p.snapFrame(try numArg(args, "duration"))
+            guard at >= 0, gap > 0.5 / p.fps else { throw MCPToolError("at has to be 0 or more, and duration at least a frame.") }
+            let tracks = try rippleTracks(args, p)
+            let cut = p.clips.filter { tracks.contains($0.trackID) && $0.start < at - 0.5 / p.fps && $0.end > at + 0.5 / p.fps }
+            try await perform([.change(nil, "Insert Gap") { $0.insertGap(at: at, duration: gap, tracks: tracks) }], model, who, draft)
+            return json(["gap": ["start": round3(at), "end": round3(at + gap)], "tracks": tracks.count,
+                         "cut": cut.map { ["id": $0.id.uuidString, "name": p.name(of: $0), "track": trackName($0.trackID, p)] }] as [String: Any])
 
         case "set_grade":
             let raw = args["clip_ids"] as? [String] ?? (args["clip_id"] as? String).map { [$0] } ?? []
@@ -803,6 +814,17 @@ enum MCPTools {
         let data = (try? JSONSerialization.data(withJSONObject: out, options: [.prettyPrinted, .sortedKeys])) ?? Data()
         return [["type": "text", "text": String(data: data, encoding: .utf8) ?? "{}"]]
     }
+    /// The tracks an edit across the whole sequence changes: the ones named, or every unlocked one.
+    private static func rippleTracks(_ args: [String: Any], _ p: Project) throws -> Set<UUID> {
+        let tracks: Set<UUID>
+        if let names = args["tracks"] as? [String], !names.isEmpty {
+            tracks = Set(try names.map { try trackArg($0, p, kind: $0.uppercased().hasPrefix("A") ? .audio : .video) }).filter { !p.isLocked($0) }
+        } else {
+            tracks = Set((p.videoTracks + p.audioTracks).filter { !$0.locked }.map(\.id))
+        }
+        guard !tracks.isEmpty else { throw MCPToolError(args["tracks"] == nil ? "Every track is locked." : "Those tracks are locked.") }
+        return tracks
+    }
 
     /// Plays edits with the agent's cursor and waits until they're done; during a Magic edit, just
     /// makes them in the draft.
@@ -1094,7 +1116,7 @@ enum MCPTools {
     /// The caption track and its captions, as set_captions returns them.
     @MainActor private static func captionsJSON(_ p: Project, _ model: EditorModel) -> Any {
         guard let track = p.captions else { return NSNull() }
-        let blocks = CaptionLayout.blocks(p) { model.media.transcript($0.id) }
+        let blocks = CaptionLayout.blocks(p) { model.media.transcript($0) }
         var out = captionStyleJSON(track.style)
         out["hidden"] = track.hidden
         out["clip_ids"] = p.captionedClips.map(\.id.uuidString)

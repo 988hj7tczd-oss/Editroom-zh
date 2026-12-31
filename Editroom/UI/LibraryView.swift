@@ -13,6 +13,14 @@ struct LibraryView: View {
     /// How tall the panel is, so a click anywhere below the items (not just between them) clears what's picked.
     @State private var panelHeight: CGFloat = 400
 
+    /// How wide the thumbnails' grid is, with room always kept for a scroll bar that takes space (a mouse is plugged in, or
+    /// they're set to always show). Otherwise the bar makes the thumbnails smaller, so they fit, so it goes, so they
+    /// grow and it's back, over and over, until macOS stops the app.
+    private var gridWidth: CGFloat {
+        let bar = NSScroller.preferredScrollerStyle == .legacy ? NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy) : 0
+        return max(1, panelWidth - 24 - bar)
+    }
+
     /// 64 points wide at the usual width, up to 104 as the panel is widened.
     private var thumbWidth: CGFloat { min(104, max(64, 64 + (panelWidth - 252) * 0.21)) }
 
@@ -146,6 +154,10 @@ struct LibraryView: View {
                                     }
                                 }
                             }
+                            .frame(width: gridWidth)
+                            // Never wider than the panel (minWidth 0): the grid's width is set from the panel's, so a
+                            // grid that held the panel open would stop it from getting narrower again.
+                            .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
                         } else {
                             VStack(spacing: 3) {
                                 ForEach(folders, id: \.self) { f in

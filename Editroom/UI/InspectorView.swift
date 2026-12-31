@@ -308,7 +308,7 @@ struct InspectorView: View {
         // Folded unless opened (it stays as left): most work is SDR, and HDR is picked here on purpose. Folded, a
         // dot says the project is HDR.
         InspectorSection("Dynamic range", collapsedByDefault: true, marked: p.isHDR) {
-            MenuField(label: p.isHDR ? "HDR (HLG)" : "SDR (Rec. 709)") {
+            MenuField(label: EditroomLocalization.text(p.isHDR ? "HDR (HLG)" : "SDR (Rec. 709)")) {
                 Button("SDR (Rec. 709)") { model.setHDR(false) }
                 Button("HDR (HLG)") { model.setHDR(true) }
             }
@@ -364,6 +364,24 @@ struct InspectorView: View {
             InspectorSection("Playback", menu: sectionMenu(.playback, source: single ? sourced.first : nil, sound: audio.first,
                                                            resettable: true, reset: offSpeed || ramped || offGain ? { model.resetPlayback(volume: Set(audio.map(\.id))) } : nil),
                              marked: offSpeed || ramped || offGain) {
+                // A file with more than one recording (two mics, a mic and the computer's sound): which one is heard.
+                if let first = audio.first, let file = first.assetID.flatMap({ model.media.runtimes[$0] }), file.recordings.count > 1,
+                   audio.allSatisfy({ $0.assetID == first.assetID && $0.recording == first.recording }) {
+                    let current = file.recording(of: first)
+                    HStack(spacing: 8) {
+                        RowIconView(icon: .symbol("mic")).foregroundStyle(Theme.textDim).frame(width: 18)
+                        Text("Recording").font(.system(size: 11.5)).foregroundStyle(Theme.text).fixedSize()
+                        MenuField(label: file.recordingName(current)) {
+                            ForEach(file.recordings.indices, id: \.self) { n in
+                                let kind = [1: EditroomLocalization.text(" (mono)"), 2: EditroomLocalization.text(" (stereo)")][file.recordings[n].channels] ?? ""
+                                Toggle(file.recordingName(n) + kind, isOn: Binding(get: { n == current }, set: { _ in
+                                    model.setRecording(n, for: Set(audio.map(\.id)))
+                                }))
+                            }
+                        }
+                        .help("Which of the file's recordings this clip plays")
+                    }
+                }
                 if let first = audio.first {
                     ParamRow(icon: .symbol("speaker.wave.2"), label: "Volume",
                              value: first.gainDB, range: -60...12, format: formatDB,
