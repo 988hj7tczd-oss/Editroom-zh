@@ -91,7 +91,7 @@
      }
 --- a/Editroom/Engine/MediaStore.swift
 +++ b/Editroom/Engine/MediaStore.swift
-@@ -674,7 +674,7 @@
+@@ -735,7 +735,7 @@
  enum WaveformReader {
      static var folder: URL {
          let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -100,7 +100,7 @@
          try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
          return dir
      }
-@@ -811,7 +811,7 @@
+@@ -872,7 +872,7 @@
  
      static var cacheDir: URL {
          let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -133,7 +133,7 @@
      }
 --- a/Editroom/Engine/ScrubCache.swift
 +++ b/Editroom/Engine/ScrubCache.swift
-@@ -88,7 +88,7 @@
+@@ -171,7 +171,7 @@
  
      nonisolated private static var folder: URL {
          let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -142,20 +142,9 @@
          try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
          return dir
      }
---- a/Editroom/Engine/ScrubStrips.swift
-+++ b/Editroom/Engine/ScrubStrips.swift
-@@ -82,7 +82,7 @@
- 
-     nonisolated static var folder: URL {
-         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
--            .appendingPathComponent("Editroom/Scrub", isDirectory: true)
-+            .appendingPathComponent("Editroom-zh/Scrub", isDirectory: true)
-         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-         return dir
-     }
 --- a/Editroom/Engine/Transcripts.swift
 +++ b/Editroom/Engine/Transcripts.swift
-@@ -278,7 +278,7 @@
+@@ -290,7 +290,7 @@
  
      nonisolated static var folder: URL {
          let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -249,7 +238,7 @@
  #endif
 --- a/Editroom/Magic/MagicAgent.swift
 +++ b/Editroom/Magic/MagicAgent.swift
-@@ -578,7 +578,7 @@
+@@ -579,7 +579,7 @@
      private func launch(_ kind: Kind, _ cli: URL, url: String, brief: String) {
          let fm = FileManager.default
          // An empty folder of its own, so the AI reads no project's settings or notes.
@@ -282,7 +271,7 @@
      }
 --- a/Editroom/Model/EditorModel.swift
 +++ b/Editroom/Model/EditorModel.swift
-@@ -686,7 +686,7 @@
+@@ -699,7 +699,7 @@
      /// Unsaved work on an untitled project is kept here, and reopened on the next launch (one for each tab).
      var recoveryURL: URL {
          let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -313,16 +302,7 @@
      /// While Magic works the editor is locked: nothing under the mouse reacts (hover, scrubbing).
      @ObservedObject private var magic = MagicState.shared
      private var locked: Bool { magic.stage != nil }
-@@ -97,7 +97,7 @@
-     @ObservedObject var workspace: Workspace
-     @ObservedObject private var themes = ThemeStore.shared
-     @AppStorage("magicEnabled") private var magicEnabled = true
--    @State private var width: CGFloat = 1480
-+    @EditroomLegacyState private var width: CGFloat = 1480
- 
-     var body: some View {
-         let model = workspace.active
-@@ -278,7 +278,7 @@
+@@ -351,7 +351,7 @@
      @ObservedObject var state = MagicState.shared
      @ObservedObject var ai = MagicAgent.shared
      @ObservedObject var connections = AgentConnect.shared
@@ -361,7 +341,7 @@
      @StateObject private var player = PreviewPlayer()
      @FocusState private var nameFocused: Bool
      @AppStorage(FCPXMLExporter.enabledKey) private var fcpxmlEnabled = false
-@@ -442,7 +442,7 @@
+@@ -445,7 +445,7 @@
      let folder: URL
      let height: CGFloat
      let action: () -> Void
@@ -370,7 +350,7 @@
  
      var body: some View {
          Button(action: action) {
-@@ -577,8 +577,8 @@
+@@ -580,8 +580,8 @@
      /// The output size when it crops the picture; nil shows the whole frame.
      let crop: CGSize?
      @Binding var reframe: CGPoint
@@ -381,7 +361,7 @@
  
      var body: some View {
          ZStack {
-@@ -671,8 +671,8 @@
+@@ -674,8 +674,8 @@
  private struct ScrubBar: View {
      let progress: Double
      let onSeek: (Double) -> Void
@@ -392,7 +372,7 @@
  
      var body: some View {
          GeometryReader { g in
-@@ -707,7 +707,7 @@
+@@ -710,7 +710,7 @@
      var large = false
      var shortcut: KeyboardShortcut?
      let action: () -> Void
@@ -401,7 +381,7 @@
      @Environment(\.isEnabled) private var enabled
  
      var body: some View {
-@@ -751,7 +751,7 @@
+@@ -754,7 +754,7 @@
      var symbol: String?
      var height: CGFloat = 30
      @ViewBuilder let content: () -> Content
@@ -410,7 +390,7 @@
  
      var body: some View {
          Menu {
-@@ -782,7 +782,7 @@
+@@ -785,7 +785,7 @@
  /// Orange on/off switch with a white knob.
  private struct AccentSwitch: View {
      @Binding var isOn: Bool
@@ -444,7 +424,7 @@
  
      private var selected: [Clip] {
          model.project.clips.filter { model.selection.contains($0.id) }
-@@ -1625,11 +1625,11 @@
+@@ -1588,11 +1588,11 @@
      let status: AnyView?
      @ViewBuilder let content: Content
      // Plain state (saved to defaults by hand) so opening and closing can animate.
@@ -453,22 +433,33 @@
      private let key: String
 -    @State private var hovering = false
 +    @EditroomLegacyState private var hovering = false
-     /// The pointer is over the section (its header or what's in it): its ⋯ shows.
+     /// Show the header actions while the pointer is anywhere over the section.
 -    @State private var inside = false
 +    @EditroomLegacyState private var inside = false
  
      init(_ title: String, action: (String, () -> Void)? = nil, menu: SectionMenu? = nil, collapsedByDefault: Bool = false,
           marked: Bool = false, accessory: AnyView? = nil, status: AnyView? = nil, @ViewBuilder content: () -> Content) {
-@@ -1710,7 +1710,7 @@
- private struct SectionMenuButton: View {
+@@ -1604,7 +1604,7 @@
+         self.status = status
+         self.content = content()
+         key = "inspector.collapsed.\(title)"
+-        _collapsed = State(initialValue: UserDefaults.standard.object(forKey: "inspector.collapsed.\(title)") as? Bool ?? collapsedByDefault)
++        _collapsed = EditroomLegacyState(initialValue: UserDefaults.standard.object(forKey: "inspector.collapsed.\(title)") as? Bool ?? collapsedByDefault)
+     }
+ 
+     var body: some View {
+@@ -1674,8 +1674,8 @@
+ private struct SectionActions: View {
      let title: String
      let menu: SectionMenu
 -    @State private var hovering = false
+-    @State private var hoveringTrash = false
 +    @EditroomLegacyState private var hovering = false
++    @EditroomLegacyState private var hoveringTrash = false
  
      var body: some View {
-         Menu {
-@@ -1742,7 +1742,7 @@
+         HStack(spacing: 6) {
+@@ -1730,7 +1730,7 @@
  private struct TextLink: View {
      let title: String
      let action: () -> Void
@@ -477,7 +468,7 @@
  
      var body: some View {
          Button(action: action) {
-@@ -1763,8 +1763,8 @@
+@@ -1751,8 +1751,8 @@
      let value: Double
      let onEditing: (Bool) -> Void
      let onChange: (Double) -> Void
@@ -488,7 +479,7 @@
  
      var body: some View {
          GeometryReader { geo in
-@@ -1851,8 +1851,8 @@
+@@ -1839,8 +1839,8 @@
      /// The value's type size.
      var valueSize: CGFloat = 11.5
  
@@ -499,7 +490,7 @@
      @FocusState private var focused: Bool
  
      private var normalised: Double {
-@@ -1962,7 +1962,7 @@
+@@ -1950,7 +1950,7 @@
      let rising: Bool
      let active: Bool
      let onPick: (FadeCurve) -> Void
@@ -508,7 +499,7 @@
  
      var body: some View {
          Button(action: openMenu) {
-@@ -2069,7 +2069,7 @@
+@@ -2057,7 +2057,7 @@
  /// A thin strip over one of Levels' lines that shows the resize cursor while the pointer is on it, as the panel
  /// dividers do. It has no gesture of its own, so a drag from it reaches the graph's.
  private struct LineHoverStrip: View {
@@ -517,7 +508,7 @@
  
      var body: some View {
          Color.clear
-@@ -2098,9 +2098,9 @@
+@@ -2086,9 +2086,9 @@
      var onEnd: () -> Void = {}
      @ObservedObject private var store = Histograms.shared
      /// The line being dragged: 0 black, 1 white, 2 the middle.
@@ -529,25 +520,25 @@
  
      /// The frame it's of: the clip's file at the playhead (or its middle, with the playhead elsewhere).
      private var frameKey: (key: String, time: Double) {
-@@ -2222,7 +2222,7 @@
- /// ⋯ beside the +: the picked clips' properties as a whole.
+@@ -2217,7 +2217,7 @@
  private struct ClipPropertiesMenu: View {
      @ObservedObject var model: EditorModel
+     let paste: InspectorPaste?
 -    @State private var hovering = false
 +    @EditroomLegacyState private var hovering = false
  
      var body: some View {
          Menu {
-@@ -2265,7 +2265,7 @@
+@@ -2263,7 +2263,7 @@
+     var voiceIsolation: (() -> Void)? = nil
      var equalizer: (() -> Void)? = nil
-     /// Effects copied from another clip, to paste onto this one.
-     var pastes: [(String, () -> Void)] = []
+     let paste: InspectorPaste?
 -    @State private var hovering = false
 +    @EditroomLegacyState private var hovering = false
  
      var body: some View {
          let look = grade != nil || hueSaturation != nil || levels != nil || grain != nil
-@@ -2367,7 +2367,7 @@
+@@ -2365,7 +2365,7 @@
          let title: String
          let on: Bool
          let action: () -> Void
@@ -556,7 +547,7 @@
  
          var body: some View {
              Button(action: action) {
-@@ -2390,7 +2390,7 @@
+@@ -2388,7 +2388,7 @@
      var symbol: String?
      var height: CGFloat = 28
      @ViewBuilder let content: () -> Content
@@ -565,7 +556,7 @@
  
      var body: some View {
          Menu {
-@@ -2426,8 +2426,8 @@
+@@ -2424,8 +2424,8 @@
      let mode: BlendMode
      let preview: (BlendMode?) -> Void
      let choose: (BlendMode) -> Void
@@ -576,7 +567,7 @@
  
      var body: some View {
          Button(action: open) {
-@@ -2516,8 +2516,8 @@
+@@ -2514,8 +2514,8 @@
  private struct FontPicker: View {
      let selection: String
      let onPick: (String) -> Void
@@ -587,7 +578,7 @@
  
      var body: some View {
          Button { open = true } label: {
-@@ -2551,7 +2551,7 @@
+@@ -2549,7 +2549,7 @@
  private struct FontList: View {
      let selection: String
      let onPick: (String) -> Void
@@ -596,7 +587,7 @@
      @FocusState private var focused: Bool
  
      private static let families = NSFontManager.shared.availableFontFamilies
-@@ -2602,7 +2602,7 @@
+@@ -2600,7 +2600,7 @@
      let family: String
      let selected: Bool
      let action: () -> Void
@@ -605,7 +596,7 @@
  
      var body: some View {
          Button(action: action) {
-@@ -2651,8 +2651,8 @@
+@@ -2649,8 +2649,8 @@
      let width: Int
      let height: Int
      let apply: (Int, Int) -> Void
@@ -616,7 +607,7 @@
      @FocusState private var focus: Int?
  
      var body: some View {
-@@ -2722,10 +2722,10 @@
+@@ -2720,10 +2720,10 @@
      let onChange: (WheelPoint) -> Void
      let onLevel: (Double) -> Void
      let onEnd: () -> Void
@@ -630,7 +621,7 @@
  
      private static let size: CGFloat = 78
  
-@@ -2802,7 +2802,7 @@
+@@ -2800,7 +2800,7 @@
      @Binding var dragging: Bool
      let onChange: (Double) -> Void
      let onEnd: () -> Void
@@ -639,7 +630,7 @@
  
      private static let width: CGFloat = 66
  
-@@ -2854,7 +2854,7 @@
+@@ -2852,7 +2852,7 @@
      let on: Bool
      var help: String?
      let action: () -> Void
@@ -648,7 +639,7 @@
  
      var body: some View {
          Button(action: action) {
-@@ -2907,15 +2907,15 @@
+@@ -2905,15 +2905,15 @@
  
      private enum Part { case inStart, inEnd, outStart, outEnd, line, startLine, endLine }
      private enum DragAxis { case horizontal, vertical }
@@ -670,7 +661,7 @@
  
      /// In (ease from one speed into another and hold) or In/Out (ease in and back out). There's no Out: easing
      /// from one speed into another at the end is an In with its dots further along.
-@@ -3285,18 +3285,18 @@
+@@ -3283,18 +3283,18 @@
  
      private enum Part { case p1, p2, p3, p4, startLine, line }
      private enum DragAxis { case horizontal, vertical }
@@ -696,7 +687,7 @@
  
      /// The graph's height in fixed steps: 300%, then 500%, then 1000%. A zoom at (or dragged to) a step's
      /// top moves the graph up to the next.
-@@ -3614,11 +3614,11 @@
+@@ -3612,11 +3612,11 @@
  
      private enum Part { case p1, p2, p3, p4, startLine, endLine }
      private enum DragAxis { case horizontal, vertical }
@@ -713,7 +704,7 @@
      @FocusState private var fromFocused: Bool
  
      private static let height: CGFloat = 76
-@@ -3938,7 +3938,7 @@
+@@ -3936,7 +3936,7 @@
  private struct ArrowSteps: ViewModifier {
      let active: Bool
      let step: (Bool, Bool) -> Void
@@ -722,7 +713,7 @@
  
      func body(content: Content) -> some View {
          content
-@@ -3976,7 +3976,7 @@
+@@ -3974,7 +3974,7 @@
  private struct CaptionEye: View {
      let on: Bool
      let action: () -> Void
@@ -731,7 +722,7 @@
  
      var body: some View {
          Button(action: action) {
-@@ -4000,10 +4000,10 @@
+@@ -3998,10 +3998,10 @@
  private struct CaptionTextField: View {
      @ObservedObject var model: EditorModel
      let block: CaptionBlock
@@ -764,9 +755,14 @@
 -    @State private var panelHeight: CGFloat = 400
 +    @EditroomLegacyState private var panelHeight: CGFloat = 400
  
-     /// 64 points wide at the usual width, up to 104 as the panel is widened.
-     private var thumbWidth: CGFloat { min(104, max(64, 64 + (panelWidth - 252) * 0.21)) }
-@@ -296,8 +296,8 @@
+     /// How wide the thumbnails' grid is, with room always kept for a scroll bar that takes space (a mouse is plugged in, or
+     /// they're set to always show). Otherwise the bar makes the thumbnails smaller, so they fit, so it goes, so they
+@@ -304,12 +304,12 @@
+ private struct MediaThumb: View {
+     @ObservedObject var media: MediaStore
+     let preview: SourcePreviewState
+-    @State private var hoverOwner = UUID()
++    @EditroomLegacyState private var hoverOwner = UUID()
      let asset: MediaAsset
      let offline: Bool
      var compact = false
@@ -777,7 +773,7 @@
  
      var body: some View {
          GeometryReader { g in
-@@ -387,7 +387,7 @@
+@@ -388,7 +388,7 @@
      let symbol: String
      let payload: DragPayload
      let help: String
@@ -786,7 +782,7 @@
  
      var body: some View {
          Glyph(symbol: symbol, size: 12)
-@@ -474,7 +474,7 @@
+@@ -475,7 +475,7 @@
      /// The sequence already has this video's size and rate. Passed in (rather than read from the
      /// model in the menu) so the row, and its menu, update when the sequence changes.
      let matchesSequence: Bool
@@ -795,7 +791,7 @@
  
      /// Under the name: just how long it is (the frame size is on hover).
      private var detail: String {
-@@ -549,7 +549,7 @@
+@@ -550,7 +550,7 @@
      let picked: Bool
      let pickedCount: Int
      let matchesSequence: Bool
@@ -804,7 +800,7 @@
  
      var body: some View {
          VStack(alignment: .leading, spacing: 5) {
-@@ -695,7 +695,7 @@
+@@ -696,7 +696,7 @@
      let picked: Bool
      let pickedCount: Int
      let clearSearch: () -> Void
@@ -813,7 +809,7 @@
  
      var body: some View {
          VStack(alignment: .leading, spacing: 5) {
-@@ -738,7 +738,7 @@
+@@ -739,7 +739,7 @@
      let picked: Bool
      let pickedCount: Int
      let clearSearch: () -> Void
@@ -822,7 +818,7 @@
  
      var body: some View {
          let missing = !MediaFolder.isFolder(folder)
-@@ -773,7 +773,7 @@
+@@ -774,7 +774,7 @@
      let model: EditorModel
      let tree: MediaTree
      let folder: String
@@ -887,7 +883,7 @@
          Button(action: open) {
 --- a/Editroom/UI/PreviewView.swift
 +++ b/Editroom/UI/PreviewView.swift
-@@ -94,10 +94,10 @@
+@@ -99,10 +99,10 @@
  struct PreviewView: View {
      @ObservedObject var model: EditorModel
      @ObservedObject var source: SourcePreviewState
@@ -901,7 +897,7 @@
  
      init(model: EditorModel) {
          self.model = model
-@@ -258,7 +258,7 @@
+@@ -267,7 +267,7 @@
      let mask: ClipMask
      let w: CGFloat
      let h: CGFloat
@@ -910,7 +906,22 @@
  
      /// Where the clip's picture is placed now: its scale, and its offset as a fraction of the frame.
      private var placed: (scale: CGFloat, dx: CGFloat, dy: CGFloat) {
-@@ -479,7 +479,7 @@
+@@ -383,10 +383,10 @@
+     let meters: MeterState
+     @Binding var zoom: Double?
+     /// How wide the bar and the parts of it whose text changes are, for what fits.
+-    @State private var width: CGFloat = 1000
+-    @State private var timeWidth: CGFloat = 140
+-    @State private var totalWidth: CGFloat = 100
+-    @State private var zoomWidth: CGFloat = 50
++    @EditroomLegacyState private var width: CGFloat = 1000
++    @EditroomLegacyState private var timeWidth: CGFloat = 140
++    @EditroomLegacyState private var totalWidth: CGFloat = 100
++    @EditroomLegacyState private var zoomWidth: CGFloat = 50
+ 
+     private static let zooms: [(String, Double?)] = [("Fit", nil), ("25%", 0.25), ("50%", 0.5), ("100%", 1), ("200%", 2)]
+ 
+@@ -579,7 +579,7 @@
  private struct EmptyViewerPrompt: View {
      let hasMedia: Bool
      let onImport: () -> Void
@@ -919,7 +930,7 @@
  
      /// The viewer is black in every theme, so on Light this uses Dark's colours, not Light's dark ones.
      private var p: Palette { Theme.current.isLight ? AppTheme.dark.palette : Theme.p }
-@@ -551,9 +551,9 @@
+@@ -651,9 +651,9 @@
      let fps: Double
      let onJump: (Double) -> Void
      @ObservedObject private var themes = ThemeStore.shared
@@ -932,7 +943,7 @@
      @FocusState private var focused: Bool
  
      var body: some View {
-@@ -601,7 +601,7 @@
+@@ -701,7 +701,7 @@
  private struct PlayButton: View {
      let playing: Bool
      let action: () -> Void
@@ -1001,7 +1012,16 @@
          let launcher = Bundle.main.executablePath ?? "/Applications/Editroom.app/Contents/MacOS/Editroom"
 --- a/Editroom/UI/TabStrip.swift
 +++ b/Editroom/UI/TabStrip.swift
-@@ -55,7 +55,7 @@
+@@ -6,7 +6,7 @@
+ /// fit, they shrink evenly and their names are cut short. One project shows just its name.
+ struct TabStrip: View {
+     @ObservedObject var workspace: Workspace
+-    @State private var frames: [String: CGRect] = [:]
++    @EditroomLegacyState private var frames: [String: CGRect] = [:]
+     @GestureState private var drag: TabDrag?
+ 
+     /// Narrower than this, tabs are put in the "more tabs" menu instead.
+@@ -120,7 +120,7 @@
  private struct MoreTabsButton: View {
      let hidden: [EditorModel]
      let pick: (EditorModel) -> Void
@@ -1010,7 +1030,7 @@
  
      var body: some View {
          Button {
-@@ -143,7 +143,7 @@
+@@ -210,7 +210,7 @@
      let select: () -> Void
      let close: () -> Void
      let closeOthers: (() -> Void)?
@@ -1019,7 +1039,7 @@
  
      var body: some View {
          // The only tab shows × on hover (closing its project), unless it's already empty.
-@@ -189,7 +189,7 @@
+@@ -263,7 +263,7 @@
  
  private struct TabCloseButton: View {
      let action: () -> Void
@@ -1028,7 +1048,7 @@
  
      var body: some View {
          Button(action: action) {
-@@ -208,7 +208,7 @@
+@@ -282,7 +282,7 @@
  
  private struct NewTabButton: View {
      let action: () -> Void
@@ -1048,7 +1068,7 @@
      @Environment(\.isEnabled) private var enabled
  
      var body: some View {
-@@ -461,8 +461,8 @@
+@@ -465,8 +465,8 @@
      let vertical: Bool
      let onDrag: (CGFloat) -> Void
      @ObservedObject private var magic = MagicState.shared
@@ -1061,7 +1081,7 @@
  
 --- a/Editroom/UI/TimelineCanvas.swift
 +++ b/Editroom/UI/TimelineCanvas.swift
-@@ -2362,7 +2362,7 @@
+@@ -2438,7 +2438,7 @@
  struct MarkerPanel: View {
      @ObservedObject var model: EditorModel
      let id: UUID
@@ -1070,7 +1090,7 @@
      @FocusState private var nameFocused: Bool
  
      private var marker: Marker? { model.project.markers?.first { $0.id == id } }
-@@ -2442,7 +2442,7 @@
+@@ -2518,7 +2518,7 @@
      let fps: Double
      let current: Bool
      let action: () -> Void
