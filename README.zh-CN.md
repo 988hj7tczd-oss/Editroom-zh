@@ -24,7 +24,13 @@
 ./scripts/build-zh-clt.sh "/path/to/official-editroom.dmg" ./zh-local-output
 ```
 
-脚本校验官方镜像，只借用官方已编译的图标、媒体资源及 FFmpeg，不复用上游主程序。中文版主程序由源码重新编译，构建补丁禁用上游更新、隔离设置，并适配命令行工具。不同构建环境的签名和输出字节可以不同。中文版与官方版使用同一默认本地 MCP 端口，使用 MCP 时请不要同时运行两个版本。安装盘同时附有上游 MIT 许可，以及 FFmpeg 9.1 的 LGPL 2.1 许可、完整对应源码和构建脚本。
+脚本校验官方镜像，只借用官方已编译的图标、媒体资源及 FFmpeg，不复用上游主程序。中文版主程序由源码重新编译，构建补丁禁用上游更新、隔离设置，并适配命令行工具。可使用官网下载的 FFmpeg 9.1 源码压缩包生成与发行格式相同的安装盘：
+
+```sh
+./scripts/package-zh-dmg.sh "./zh-local-output/Editroom 中文版.app" "/path/to/ffmpeg-9.1.tar.xz" ./zh-release-output
+```
+
+不同构建环境的签名和输出字节可以不同。中文版与官方版使用同一默认本地 MCP 端口，使用 MCP 时请不要同时运行两个版本。安装盘同时附有上游 MIT 许可，以及 FFmpeg 9.1 的 LGPL 2.1 许可、完整对应源码和构建脚本。
 
 ## 翻译验收
 
